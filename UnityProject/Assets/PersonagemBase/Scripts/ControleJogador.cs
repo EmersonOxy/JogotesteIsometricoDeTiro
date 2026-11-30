@@ -1,0 +1,886 @@
+using System.Collections.Generic;
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace PersonagemBase
+{
+    /// <summary>
+    /// Controle estilo RPG isometrico:
+    ///   WASD            = andar na direcao da camera (Shift = correr)
+    ///   Botao esquerdo  = andar ate o ponto (segurando, segue o cursor); num item = pega; num inimigo = ataca
+    ///                     (pistola: um tiro por clique)
+    ///   Clique duplo ou Shift = correr
+    ///   Botao direito   = virar para o cursor e atacar (alterna soco e chute)
+    ///   Q = troca a arma (sem arma -> espada -> pistola -> rifle), E = pegar item do chao, H = usar kit medico
+    ///   Pistola/rifle: botao direito segurado = mira (vira para o cursor); mirando, botao esquerdo = atira; R = recarrega
+    ///   Teclas de teste: 1 = dano fraco, 2 = dano forte, K = morrer, R = renascer, N = nascer
+    /// As animacoes sao "no lugar": este script move o personagem (CharacterController)
+    /// nas mesmas velocidades das animacoes e informa ao Animator "Velocidade" e "VelocidadeAlvo".
+    /// </summary>
+    [RequireComponent(typeof(Animator), typeof(CharacterController))]
+    public class ControleJogador : MonoBehaviour
+    {
+        [Header("Névoa de visão")]
+        [ColorUsage(false)] public Color corNevoa = new Color(.48f,.56f,.58f);
+        [Range(0,1)] public float forcaNevoa = .98f;
+        [Min(0)] public float inicioNevoa = 6f;
+        [Min(.01f)] public float limiteNevoa = 12f;
+
+        [Header("Velocidades (iguais as das animacoes)")]
+        [Min(0)] public float velocidadeDuranteAcao = .65f;
+        public float velocidadeAndar = 1.4f;
+        public float velocidadeCorrer = 2.7f;
+        [Tooltip("Igual a da animacao Andar_Inicio (1,4 m/s em 0,54 s): o pe nao escorrega ao comecar a andar")]
+        public float aceleracaoAndar = 2.59f;
+        public float aceleracaoCorrer = 4.5f;
+        [Tooltip("Igual a da animacao Andar_Parar")]
+        public float desaceleracaoAndar = 2.59f;
+        public float desaceleracaoCorrer = 3.2f;
+        [Tooltip("Velocidade de giro do corpo (graus por segundo). Mais baixo = o tronco vira antes e o corpo acompanha")]
+        public float giro = 420f;
+        [Tooltip("Diferenca de angulo (graus) em que o tronco fica todo virado para o novo lado")]
+        public float anguloTroncoMaximo = 70f;
+        [Tooltip("Suavidade da virada do tronco (s)")]
+        public float suavidadeTronco = 0.08f;
+
+        [Header("Clique")]
+        public Camera cameraJogo;
+        [Tooltip("Tempo maximo entre dois cliques para contar como clique duplo (s)")]
+        public float tempoCliqueDuplo = 0.3f;
+        [Tooltip("Distancia em que considera que chegou ao destino (m)")]
+        public float distanciaChegada = 0.12f;
+        public bool mostrarMarcador = true;
+        [Tooltip("Circulos finos que surgem grandes e diminuem no ponto clicado")]
+        public MarcadorClique.Config marcador = new MarcadorClique.Config();
+
+        [Header("Clicar em item / inimigo")]
+        [Tooltip("Distancia do item em que o personagem para e pega (m)")]
+        public float distanciaPegar = 0.62f;
+        [Tooltip("Vira um pouco para o item ficar do lado da mao esquerda (graus)")]
+        public float anguloPegar = 21f;
+        [Tooltip("Distancia em pixels da tela para considerar que clicou no item (ou na linha dele)")]
+        public float toleranciaCliqueItem = 22f;
+        [Tooltip("E pega o item mais proximo ate esta distancia (m)")]
+        public float raioTeclaPegar = 2.5f;
+        [Tooltip("Distancia em pixels da tela do corpo do inimigo que ainda conta como clicar nele")]
+        public float toleranciaCliqueInimigo = 45f;
+        [Tooltip("Depois do tiro (clicando no inimigo), continua mirando por este tempo (s)")]
+        public float manterMiraDepoisDoTiro = 0.6f;
+
+        static readonly int Velocidade = Animator.StringToHash("Velocidade");
+        static readonly int VelocidadeAlvo = Animator.StringToHash("VelocidadeAlvo");
+        static readonly int Giro = Animator.StringToHash("Giro");
+        static readonly int EstadoIdle = Animator.StringToHash("Idle_Padrao");
+        static readonly int[] EstadosLocomocao =
+        {
+            Animator.StringToHash("Andar_Inicio"), Animator.StringToHash("Correr_Inicio"), Animator.StringToHash("Locomocao"),
+            Animator.StringToHash("Andar_Parar"), Animator.StringToHash("Correr_Parar"),
+        };
+        bool paradoPorDanoAntes;
+        float giroTronco, giroTroncoVel;
+
+        Animator animator;
+        CharacterController controlador;
+        CombatePersonagem combate;
+        Vector3? destino;
+        bool ordemCorrer;
+        float ultimoClique = -10f;
+        float velocidadeAtual;
+        float quedaVertical;
+        ArmaDeFogo[] armasDeFogo = new ArmaDeFogo[0];
+        /// <summary>A arma de fogo que esta na mao (ou a primeira, se nenhuma estiver).</summary>
+        ArmaDeFogo atirador
+        {
+            get
+            {
+                foreach (var a in armasDeFogo) if (a && a.Ativa) return a;
+                return armasDeFogo.Length > 0 ? armasDeFogo[0] : null;
+            }
+        }
+        Vector2 entradaTeclado;
+        bool tiroPendente;
+        float tempoPosTiro = -1f;
+        bool miraManual;
+        IRecebeGolpe alvoInimigo;
+        Transform alvoInimigoT;
+        ItemChao alvoItem, itemPegando;
+        Carteira carteira;
+
+        public ItemChao AlvoItem => alvoItem;
+        public Transform AlvoInimigo => alvoInimigoT;
+
+        public Vector3? Destino => destino;
+        public float VelocidadeAtual => velocidadeAtual;
+        public bool Correndo => velocidadeAtual > velocidadeAndar + 0.1f;
+
+        VidaJogador necessidades;
+        void Awake()
+        {
+            animator = GetComponent<Animator>();
+            necessidades = GetComponent<VidaJogador>();
+
+            controlador = GetComponent<CharacterController>();
+            combate = GetComponent<CombatePersonagem>();
+            carteira = GetComponent<Carteira>();
+            armasDeFogo = GetComponents<ArmaDeFogo>();
+            if (combate) combate.AoPegarItem += AoPegarItem;
+            if (!cameraJogo) cameraJogo = Camera.main;
+        }
+
+        void Update()
+        {
+            AtualizarOpcoesDeColeta();
+            if (opcoesColeta.Count > 1)
+            {
+                float giro = CameraIsometrica.LerScroll();
+                if (Mathf.Abs(giro) > .01f)
+                {
+                    int n = opcoesColeta.Count;
+                    int passo = Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(giro))) % n;
+                    int indice = opcoesColeta.IndexOf(selecaoColeta);
+                    selecaoColeta = opcoesColeta[(indice + n + (giro < 0 ? passo : -passo)) % n];
+                    quadroScrollColeta = Time.frameCount;
+                }
+            }
+            LerEntrada();
+            Tick(Time.deltaTime, ShiftApertado());
+        }
+
+        // ------------------------------------------------------------------ comandos (publicos para usar em outros scripts)
+
+        /// <summary>Anda (ou corre) ate o ponto.</summary>
+        public void MoverPara(Vector3 ponto, bool correr)
+        {
+            LimparAlvos();
+            IrPara(ponto, correr);
+        }
+
+        void IrPara(Vector3 ponto, bool correr)
+        {
+            destino = new Vector3(ponto.x, transform.position.y, ponto.z);
+            ordemCorrer = correr;
+        }
+
+        public void Parar() { LimparAlvos(); destino = null; }
+
+        void LimparAlvos()
+        {
+            alvoInimigo = null;
+            alvoInimigoT = null;
+            alvoItem = null;
+            if (atirador && !miraManual) atirador.Mirar(false);
+        }
+
+        bool ComArmaDeFogo => atirador && atirador.Ativa;
+
+        [Header("Mira com arma de fogo")]
+        [Tooltip("Altura (acima dos pes) em que o tiro passa quando nao ha inimigo embaixo da mira (m)")]
+        public float alturaMira = 1.2f;
+
+        /// <summary>
+        /// Onde o tiro vai: no inimigo embaixo do cursor (altura do peito) ou no ponto embaixo da mira na altura do peito
+        /// (o raio da camera cortando um plano na altura 'alturaMira'), assim o tiro passa exatamente pela mira.
+        /// </summary>
+        public Vector3 PontoDeMira(Vector2 telaPos, IRecebeGolpe inimigo)
+        {
+            if (cameraJogo)
+            {
+                // o que estiver exatamente embaixo da mira: cabeca, pernas (pelos ossos), caixa, chao...
+                var r = cameraJogo.ScreenPointToRay(telaPos);
+                bool temObj = Tiros.PrimeiroObjeto(r, 300f, transform, out var obj);
+                bool temCorpo = Tiros.PrimeiroCorpo(r, 300f, transform, out var corpo);
+                if (temCorpo && (!temObj || corpo.distancia < obj.distance)) return corpo.ponto;
+                if (temObj && (inimigo == null || obj.collider.GetComponentInParent<IRecebeGolpe>() != null)) return obj.point;
+            }
+            if (inimigo != null) return ((Component)inimigo).transform.position + Vector3.up * 1.1f;
+            if (cameraJogo)
+            {
+                var raio = cameraJogo.ScreenPointToRay(telaPos);
+                var plano = new Plane(Vector3.up, transform.position + Vector3.up * alturaMira);
+                if (plano.Raycast(raio, out float d)) return raio.GetPoint(d);
+            }
+            return transform.position + transform.forward * 5f + Vector3.up * alturaMira;
+        }
+
+        /// <summary>Mira na direcao do ponto: liga a pose de mira e vira o corpo para a linha do cano passar pelo ponto.</summary>
+        public void MirarEm(Vector3 ponto, float dt)
+        {
+            if (!ComArmaDeFogo) return;
+            destino = null;
+            atirador.Mirar(true);
+            var dir = ponto - transform.position;
+            dir.y = 0f;
+            // a arma fica do lado do corpo: vira para o cano (nao o meio do corpo) apontar para o ponto
+            var doCano = ponto - atirador.Boca;
+            doCano.y = 0f;
+            if (dir.magnitude > 2f && doCano.sqrMagnitude > 0.01f) dir = doCano;
+            if (dir.sqrMagnitude > 0.0001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), giro * 1.5f * dt);
+        }
+
+        /// <summary>Usa um kit medico (H): para, guarda a arma e enfaixa o braco.</summary>
+        public bool UsarKitMedico()
+        {
+            var vida = GetComponent<VidaJogador>();
+            if (!vida) return false;
+            if (miraManual) { miraManual = false; if (atirador) atirador.Mirar(false); }
+            LimparAlvos();
+            destino = null;
+            return vida.UsarKit();
+        }
+
+        /// <summary>Vai ate o item e pega (ajoelha e pega com a mao esquerda).</summary>
+        public void PegarItem(ItemChao item, bool correr = false)
+        {
+            LimparAlvos();
+            if (!item || item.Coletado) return;
+            alvoItem = item;
+            ordemCorrer = correr;
+        }
+
+        /// <summary>Vai ate o inimigo e ataca sozinho ate ele morrer (ou ate outra ordem).</summary>
+        public void AtacarAlvo(IRecebeGolpe inimigo, bool correr = false)
+        {
+            LimparAlvos();
+            if (inimigo == null || !inimigo.Vivo) return;
+            alvoInimigo = inimigo;
+            alvoInimigoT = ((Component)inimigo).transform;
+            ordemCorrer = correr;
+            tiroPendente = true;                 // pistola: um tiro por clique
+            tempoPosTiro = -1f;
+        }
+
+        /// <summary>Vira para o ponto e ataca (alterna soco e chute).</summary>
+        public bool AtacarEm(Vector3 ponto)
+        {
+            LimparAlvos();
+            return Golpear(ponto);
+        }
+
+        bool Golpear(Vector3 ponto)
+        {
+            if (!combate || combate.EmMorteOuNascimento) return false;
+            if (combate.Atacando && !PodeEmendar()) return false;
+            destino = null;
+            var dir = ponto - transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(dir);
+            return combate.Atacar();
+        }
+
+        bool PodeEmendar()
+        {
+            var info = animator.GetCurrentAnimatorStateInfo(0);
+            return info.normalizedTime >= combate.podeEmendarEm;
+        }
+
+        // ------------------------------------------------------------------ simulacao (publica para testes)
+
+        public void Tick(float dt, bool shift = false)
+        {
+            AtualizarAlvos();
+            bool paradoPorDano = combate && combate.ParadoPorDano;
+            var dirTeclado = DirecaoTeclado();
+            bool teclado = dirTeclado.sqrMagnitude > .01f;
+            bool correr = (teclado ? shift : destino.HasValue && (shift || ordemCorrer)) &&
+                          (!necessidades || necessidades.PodeCorrer);
+            bool armaOcupada = ComArmaDeFogo && (atirador.Mirando || atirador.Atirando || atirador.Recarregando ||
+                                 (atirador is AtiradorRifle rifle && rifle.ManobrandoFerrolho));
+            bool lenta = (combate && combate.MaosOcupadas) || armaOcupada;
+            bool bloqueado = combate && (combate.Atacando || combate.EmMorteOuNascimento || paradoPorDano || combate.Pegando);
+            if (correr && lenta && !bloqueado)
+            {
+                if (combate.Curando) combate.InterromperCura();
+                GetComponent<ConsumiveisJogador>()?.CancelarParaCorrer();
+                if (armaOcupada) atirador.CancelarParaCorrer();
+                miraManual = tiroPendente = false;
+                LimparAlvos();
+                lenta = false;
+            }
+            // levou dano andando: para na hora (vai para o idle) e volta a andar depois do tempo parado
+            if (paradoPorDano && !paradoPorDanoAntes && EmLocomocao())
+                animator.CrossFadeInFixedTime(EstadoIdle, 0.15f, 0);
+            paradoPorDanoAntes = paradoPorDano;
+            float alvo = 0f;
+            Vector3 direcao = Vector3.zero;
+
+            if (dirTeclado.sqrMagnitude > 0.01f)
+            {
+                // WASD: cancela o clique e anda na direcao da camera
+                if (destino.HasValue || TemAlvo) { destino = null; LimparAlvos(); }
+                if (!bloqueado)
+                {
+                    direcao = dirTeclado.normalized;
+                    alvo = shift && (!necessidades || necessidades.PodeCorrer) ? velocidadeCorrer : velocidadeAndar;
+                }
+            }
+            else if (destino.HasValue && !bloqueado)
+            {
+                var delta = destino.Value - transform.position;
+                delta.y = 0f;
+                float dist = delta.magnitude;
+                if (dist <= distanciaChegada)
+                {
+                    destino = null;
+                }
+                else
+                {
+                    direcao = delta / dist;
+                    float desejada = (ordemCorrer || shift) && (!necessidades || necessidades.PodeCorrer) ? velocidadeCorrer : velocidadeAndar;
+                    // comeca a frear antes para a animacao de parar terminar no ponto clicado
+                    float desac = velocidadeAtual > velocidadeAndar + 0.1f ? desaceleracaoCorrer : desaceleracaoAndar;
+                    float distanciaFreada = velocidadeAtual * velocidadeAtual / (2f * desac);
+                    alvo = dist <= distanciaFreada + 0.02f ? 0f : desejada;
+                    if (alvo == 0f && velocidadeAtual < 0.05f) destino = null;
+                }
+            }
+
+            if (lenta) alvo = Mathf.Min(alvo, velocidadeDuranteAcao);
+            float taxa = alvo > velocidadeAtual
+                ? (alvo > velocidadeAndar + 0.1f ? aceleracaoCorrer : aceleracaoAndar)
+                : (velocidadeAtual > velocidadeAndar + 0.1f ? desaceleracaoCorrer : desaceleracaoAndar);
+            velocidadeAtual = Mathf.MoveTowards(velocidadeAtual, alvo, taxa * dt);
+            if (lenta) velocidadeAtual = Mathf.Min(velocidadeAtual, velocidadeDuranteAcao);
+            if (bloqueado) velocidadeAtual = 0f;
+
+            // o tronco (cabeca primeiro) vira para o novo lado; o corpo gira atras dele
+            float alvoTronco = 0f;
+            if (direcao.sqrMagnitude > 0f && !(lenta && ComArmaDeFogo && atirador.Mirando))
+            {
+                float diferenca = Vector3.SignedAngle(transform.forward, direcao, Vector3.up);   // + = direita
+                alvoTronco = Mathf.Clamp(-diferenca / anguloTroncoMaximo, -1f, 1f);           // + = esquerda
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direcao), giro * dt);
+            }
+            giroTronco = Mathf.SmoothDamp(giroTronco, alvoTronco, ref giroTroncoVel, suavidadeTronco, Mathf.Infinity, dt);
+            animator.SetFloat(Giro, giroTronco);
+
+            // gravidade simples para manter o personagem no chao
+            quedaVertical = controlador.isGrounded ? -1f : quedaVertical - 9.81f * dt;
+            var passo = lenta && direcao.sqrMagnitude > 0f ? direcao : transform.forward;
+            var movimento = passo * (velocidadeAtual * dt * (necessidades ? necessidades.FatorPasso : 1f)) + Vector3.up * (quedaVertical * dt);
+            if (controlador.enabled) controlador.Move(movimento);
+
+            if (necessidades) necessidades.AtualizarFolego(alvo > velocidadeAndar && velocidadeAtual > velocidadeAndar, dt);
+            int pernas = animator.GetLayerIndex("PassosDuranteAcao");
+            if (pernas >= 0) animator.SetLayerWeight(pernas, lenta && !bloqueado && velocidadeAtual > .04f ? 1f : 0f);
+            animator.SetFloat(Velocidade, velocidadeAtual);
+            animator.SetFloat(VelocidadeAlvo, alvo);
+        }
+
+        /// <summary>Segue o item/inimigo clicado: chega perto e pega / ataca.</summary>
+        void AtualizarAlvos()
+        {
+            if (!combate) return;
+            if (alvoItem)
+            {
+                if (alvoItem.Coletado) { alvoItem = null; return; }
+                var delta = alvoItem.Centro - transform.position;
+                delta.y = 0f;
+                float d = delta.magnitude;
+                var dir = d > 0.001f ? delta / d : transform.forward;
+                if (d <= distanciaPegar + 0.1f)
+                {
+                    destino = null;
+                    if (velocidadeAtual < 0.15f && !combate.Atacando && !combate.EmMorteOuNascimento)
+                    {
+                        // o item fica na frente, um pouco para o lado da mao esquerda
+                        transform.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(0f, anguloPegar, 0f);
+                        if (combate.Pegar()) itemPegando = alvoItem;
+                        alvoItem = null;
+                    }
+                }
+                else IrPara(alvoItem.Centro - dir * distanciaPegar, ordemCorrer);
+            }
+            else if (alvoInimigo != null)
+            {
+                if (!alvoInimigoT || !alvoInimigo.Vivo) { alvoInimigo = null; alvoInimigoT = null; return; }
+                var delta = alvoInimigoT.position - transform.position;
+                delta.y = 0f;
+                float d = delta.magnitude;
+                var dir = d > 0.001f ? delta / d : transform.forward;
+                float alcance = combate.AlcanceAtual * 0.85f;
+                if (ComArmaDeFogo)
+                {
+                    // pistola: chega na distancia de tiro, mira e da UM tiro por clique (continua mirando um instante)
+                    if (!tiroPendente)
+                    {
+                        if (tempoPosTiro >= 0f)
+                        {
+                            MirarEm(alvoInimigoT.position, Time.deltaTime);
+                            tempoPosTiro += Time.deltaTime;
+                            if (tempoPosTiro >= manterMiraDepoisDoTiro) { tempoPosTiro = -1f; alvoInimigo = null; alvoInimigoT = null; atirador.Mirar(false); }
+                        }
+                        else { alvoInimigo = null; alvoInimigoT = null; }
+                    }
+                    else if (d <= alcance)
+                    {
+                        MirarEm(alvoInimigoT.position, Time.deltaTime);
+                        if (Vector3.Angle(transform.forward, dir) < 8f && atirador.Atirar(alvoInimigoT.position + Vector3.up * 1.1f))
+                        {
+                            tiroPendente = false;
+                            tempoPosTiro = 0f;
+                        }
+                    }
+                    else { atirador.Mirar(false); IrPara(alvoInimigoT.position - dir * (alcance * 0.8f), ordemCorrer); }
+                }
+                else if (d <= alcance)
+                {
+                    destino = null;
+                    Golpear(alvoInimigoT.position);           // ataca de novo assim que puder
+                }
+                else if (!combate.Atacando) IrPara(alvoInimigoT.position - dir * (alcance * 0.8f), ordemCorrer);
+            }
+        }
+
+        void AoPegarItem()
+        {
+            if (!itemPegando || itemPegando.Coletado) { itemPegando = null; return; }
+            var mao = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            if (carteira) carteira.Adicionar(itemPegando.nomeItem, itemPegando.quantidade);
+            itemPegando.Coletar(mao);
+            itemPegando = null;
+        }
+
+        ItemChao ItemMaisProximo(float raio)
+        {
+            ItemChao melhor = null;
+            float md = raio;
+            foreach (var it in ItemChao.Todos)
+            {
+                if (!it || it.Coletado) continue;
+                var d = Vector3.Distance(it.Centro, transform.position);
+                if (d <= md) { md = d; melhor = it; }
+            }
+            return melhor;
+        }
+
+        /// <summary>O que esta embaixo do cursor: item, inimigo vivo ou um ponto do chao.</summary>
+        public bool AlvoNoCursor(Vector2 telaPos, out IRecebeGolpe inimigo, out ItemChao item, out Vector3 ponto)
+        {
+            inimigo = null;
+            item = null;
+            ponto = Vector3.zero;
+            if (!cameraJogo) return false;
+            var raio = cameraJogo.ScreenPointToRay(telaPos);
+            var hits = Physics.RaycastAll(raio, 500f, ~0, QueryTriggerInteraction.Collide);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            bool achouChao = false;
+            foreach (var h in hits)
+            {
+                if (h.collider.transform.IsChildOf(transform)) continue;
+                var it = h.collider.GetComponentInParent<ItemChao>();
+                if (it && !it.Coletado) { item = it; ponto = it.Centro; return true; }
+                var rg = h.collider.GetComponentInParent<IRecebeGolpe>();
+                if (rg != null && rg.Vivo) { inimigo = rg; ponto = h.point; return true; }
+                if (h.collider.isTrigger) continue;
+                ponto = h.point;
+                achouChao = true;
+                break;
+            }
+            // itens sao pequenos: aceita clicar perto deles ou na linha vertical
+            float melhor = toleranciaCliqueItem;
+            foreach (var it in ItemChao.Todos)
+            {
+                if (!it || it.Coletado) continue;
+                var a = cameraJogo.WorldToScreenPoint(it.Centro);
+                var b = cameraJogo.WorldToScreenPoint(it.Centro + it.Linha.deslocamento + Vector3.up * it.Linha.comprimento);
+                if (a.z <= 0f) continue;
+                float d = DistanciaSegmento(telaPos, a, b);
+                if (d < melhor) { melhor = d; item = it; }
+            }
+            // inimigos: aceita clicar perto do corpo (na tela), nao so exatamente em cima
+            var perto = InimigoPertoDoCursor(telaPos, out float distInimigo);
+            if (perto != null && (!item || distInimigo < melhor))
+            {
+                inimigo = perto;
+                ponto = ((Component)perto).transform.position;
+                return true;
+            }
+            if (item) { ponto = item.Centro; return true; }
+            if (!achouChao) return PontoNoCursor(telaPos, out ponto);
+            return true;
+        }
+
+        /// <summary>Inimigo vivo cujo corpo (dos pes a cabeca, na tela) esta mais perto do cursor, dentro da tolerancia.</summary>
+        IRecebeGolpe InimigoPertoDoCursor(Vector2 telaPos, out float dist)
+        {
+            dist = toleranciaCliqueInimigo;
+            IRecebeGolpe melhor = null;
+            if (!cameraJogo) return null;
+            var vistos = new System.Collections.Generic.HashSet<IRecebeGolpe>();
+            foreach (var z in InimigoZumbi.Todos) if (z && z.Vivo) vistos.Add(z);
+            foreach (var b in InimigoBandido.Todos) if (b && b.Vivo) vistos.Add(b);
+            // outros alvos (ex.: cilindro de teste): procura em volta do ponto do chao sob o cursor
+            if (PontoNoCursor(telaPos, out var chao))
+                foreach (var col in Physics.OverlapSphere(chao, 2.5f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    var rg = col.GetComponentInParent<IRecebeGolpe>();
+                    if (rg != null && rg.Vivo && !((Component)rg).transform.IsChildOf(transform)) vistos.Add(rg);
+                }
+            foreach (var rg in vistos)
+            {
+                var t = ((Component)rg).transform;
+                var a = cameraJogo.WorldToScreenPoint(t.position);
+                var b = cameraJogo.WorldToScreenPoint(t.position + Vector3.up * 1.6f);
+                if (a.z <= 0f) continue;
+                float d = DistanciaSegmento(telaPos, a, b);
+                if (d < dist) { dist = d; melhor = rg; }
+            }
+            return melhor;
+        }
+
+        /// <summary>WASD/setas em relacao a camera (frente = para onde a camera olha).</summary>
+        Vector3 DirecaoTeclado()
+        {
+            if (entradaTeclado.sqrMagnitude < 0.01f) return Vector3.zero;
+            var cam = cameraJogo ? cameraJogo.transform : null;
+            var frente = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward;
+            if (frente.sqrMagnitude < 0.01f && cam) frente = Vector3.ProjectOnPlane(cam.up, Vector3.up).normalized;
+            var direita = Vector3.Cross(Vector3.up, frente);
+            return frente * entradaTeclado.y + direita * entradaTeclado.x;
+        }
+
+        static float DistanciaSegmento(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            float t = ab.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return Vector2.Distance(p, a + ab * t);
+        }
+
+        bool EmLocomocao()
+        {
+            var atual = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+            var seguinte = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0).shortNameHash : 0;
+            foreach (var h in EstadosLocomocao)
+                if (h == atual || h == seguinte) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------ entrada
+
+        void LerEntrada()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var m = Mouse.current;
+            var k = Keyboard.current;
+            if (m != null)
+            {
+                if (ComArmaDeFogo && m.rightButton.isPressed)
+                {
+                    // pistola: segurando o botao direito mira; o esquerdo atira
+                    if (m.rightButton.wasPressedThisFrame) { LimparAlvos(); miraManual = true; }
+                    if (AlvoNoCursor(m.position.ReadValue(), out var inimigoMira, out _, out var pm))
+                    {
+                        var mira = PontoDeMira(m.position.ReadValue(), inimigoMira);
+                        MirarEm(mira, Time.deltaTime);
+                        if (m.leftButton.wasPressedThisFrame) atirador.Atirar(TiroDisperso(m.position.ReadValue(), inimigoMira));
+                    }
+                }
+                else
+                {
+                    if (miraManual) { miraManual = false; if (atirador) atirador.Mirar(false); }
+                    if (m.leftButton.wasPressedThisFrame)
+                    {
+                        bool duplo = Time.time - ultimoClique <= tempoCliqueDuplo;
+                        ultimoClique = Time.time;
+                        CliqueEsquerdo(m.position.ReadValue(), duplo);
+                    }
+                    else if (m.leftButton.isPressed && !TemAlvo && PontoNoCursor(m.position.ReadValue(), out var p2))
+                    {
+                        MoverPara(p2, ordemCorrer);    // segurando: segue o cursor
+                    }
+                    if (!ComArmaDeFogo && m.rightButton.wasPressedThisFrame && PontoNoCursor(m.position.ReadValue(), out var alvo))
+                        AtacarEm(alvo);
+                }
+            }
+            entradaTeclado = Vector2.zero;
+            if (k != null)
+            {
+                if (k.wKey.isPressed || k.upArrowKey.isPressed) entradaTeclado.y += 1f;
+                if (k.sKey.isPressed || k.downArrowKey.isPressed) entradaTeclado.y -= 1f;
+                if (k.dKey.isPressed || k.rightArrowKey.isPressed) entradaTeclado.x += 1f;
+                if (k.aKey.isPressed || k.leftArrowKey.isPressed) entradaTeclado.x -= 1f;
+            }
+            if (k != null && combate)
+            {
+                if (k.digit1Key.wasPressedThisFrame) Slot(0);
+                if (k.digit2Key.wasPressedThisFrame) Slot(1);
+                if (k.digit3Key.wasPressedThisFrame) Slot(2);
+                if (k.digit4Key.wasPressedThisFrame) Slot(3);
+                bool configurar = k.leftCtrlKey.isPressed || k.rightCtrlKey.isPressed;
+                if (k.digit5Key.wasPressedThisFrame) Slot(4, configurar);
+                if (k.digit6Key.wasPressedThisFrame) Slot(5, configurar);
+                if (k.digit7Key.wasPressedThisFrame) Slot(6, configurar);
+                if (k.digit8Key.wasPressedThisFrame) Slot(7, configurar);
+                if (k.kKey.wasPressedThisFrame) { destino = null; combate.Morrer(); }
+                if (k.rKey.wasPressedThisFrame) { if (combate.Morto) combate.Renascer(); else if (atirador) atirador.Recarregar(); }
+                if (k.nKey.wasPressedThisFrame) combate.Nascer();
+                if (k.qKey.wasPressedThisFrame) { LimparAlvos(); combate.TrocarArma(); }
+                if (k.eKey.wasPressedThisFrame) TeclaPegar();
+                if (k.bKey.wasPressedThisFrame) GetComponent<ConsumiveisJogador>()?.Usar(true);
+                if (k.cKey.wasPressedThisFrame) GetComponent<ConsumiveisJogador>()?.Usar(false);
+                if (k.hKey.wasPressedThisFrame) UsarKitMedico();
+            }
+#else
+            if (ComArmaDeFogo && Input.GetMouseButton(1))
+            {
+                if (Input.GetMouseButtonDown(1)) { LimparAlvos(); miraManual = true; }
+                if (AlvoNoCursor(Input.mousePosition, out var inimigoMira, out _, out var pm))
+                {
+                    var mira = PontoDeMira(Input.mousePosition, inimigoMira);
+                    MirarEm(mira, Time.deltaTime);
+                    if (Input.GetMouseButtonDown(0)) atirador.Atirar(TiroDisperso(Input.mousePosition, inimigoMira));
+                }
+            }
+            else
+            {
+                if (miraManual) { miraManual = false; if (atirador) atirador.Mirar(false); }
+                if (Input.GetMouseButtonDown(0))
+                {
+                    bool duplo = Time.time - ultimoClique <= tempoCliqueDuplo;
+                    ultimoClique = Time.time;
+                    CliqueEsquerdo(Input.mousePosition, duplo);
+                }
+                else if (Input.GetMouseButton(0) && !TemAlvo && PontoNoCursor(Input.mousePosition, out var p2)) MoverPara(p2, ordemCorrer);
+                if (!ComArmaDeFogo && Input.GetMouseButtonDown(1) && PontoNoCursor(Input.mousePosition, out var alvo)) AtacarEm(alvo);
+            }
+            entradaTeclado = Vector2.zero;
+            if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) entradaTeclado.y += 1f;
+            if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) entradaTeclado.y -= 1f;
+            if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) entradaTeclado.x += 1f;
+            if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) entradaTeclado.x -= 1f;
+            if (combate)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1)) Slot(0);
+                if (Input.GetKeyDown(KeyCode.Alpha2)) Slot(1);
+                if (Input.GetKeyDown(KeyCode.Alpha3)) Slot(2);
+                if (Input.GetKeyDown(KeyCode.Alpha4)) Slot(3);
+                bool configurar = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+                for (int i = 4; i < 8; i++)
+                    if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) Slot(i, configurar);
+                if (Input.GetKeyDown(KeyCode.K)) { destino = null; combate.Morrer(); }
+                if (Input.GetKeyDown(KeyCode.R)) { if (combate.Morto) combate.Renascer(); else if (atirador) atirador.Recarregar(); }
+                if (Input.GetKeyDown(KeyCode.N)) combate.Nascer();
+                if (Input.GetKeyDown(KeyCode.Q)) { LimparAlvos(); combate.TrocarArma(); }
+                if (Input.GetKeyDown(KeyCode.E)) TeclaPegar();
+                if (Input.GetKeyDown(KeyCode.B)) GetComponent<ConsumiveisJogador>()?.Usar(true);
+                if (Input.GetKeyDown(KeyCode.C)) GetComponent<ConsumiveisJogador>()?.Usar(false);
+                if (Input.GetKeyDown(KeyCode.H)) UsarKitMedico();
+            }
+#endif
+        }
+
+        bool TemAlvo => alvoItem || alvoInimigo != null;
+
+        public enum ItemRapido { Vazio, Rifle, Pistola, Espada, Kit, Agua, Barra, Pilula }
+        [SerializeField] ItemRapido[] extras = { ItemRapido.Agua, ItemRapido.Barra, ItemRapido.Pilula, ItemRapido.Vazio };
+
+        public void OferecerSlot(ItemRapido item)
+        {
+            if (System.Array.IndexOf(extras,item) >= 0) return;
+            int livre = System.Array.IndexOf(extras,ItemRapido.Vazio);
+            if (livre >= 0) extras[livre] = item;
+        }
+
+        public ItemRapido ItemDoSlot(int i) => i < 4 ? (ItemRapido)(i + 1) : extras[i - 4];
+
+        static CombatePersonagem.Arma ArmaDe(ItemRapido item)
+        {
+            switch (item)
+            {
+                case ItemRapido.Rifle: return CombatePersonagem.Arma.Rifle;
+                case ItemRapido.Pistola: return CombatePersonagem.Arma.Pistola;
+                case ItemRapido.Espada: return CombatePersonagem.Arma.Espada;
+                default: return CombatePersonagem.Arma.Nenhuma;
+            }
+        }
+
+        public int Quantidade(ItemRapido item)
+        {
+            var arma = ArmaDe(item);
+            if (arma != CombatePersonagem.Arma.Nenhuma) return combate && combate.Tem(arma) ? 1 : 0;
+            var consumo = GetComponent<ConsumiveisJogador>();
+            switch (item)
+            {
+                case ItemRapido.Kit: return GetComponent<VidaJogador>().kits;
+                case ItemRapido.Agua: return consumo ? consumo.aguas : 0;
+                case ItemRapido.Pilula: return consumo ? consumo.pilulas : 0;
+                case ItemRapido.Barra: return consumo ? consumo.barras : 0;
+                default: return 0;
+            }
+        }
+
+        public bool Equipado(ItemRapido item)
+        {
+            var arma = ArmaDe(item);
+            if (arma != CombatePersonagem.Arma.Nenhuma) return combate && combate.ArmaAtual == arma;
+            if (item == ItemRapido.Kit) return combate && combate.Curando;
+            var consumo = GetComponent<ConsumiveisJogador>();
+            return consumo && consumo.EmUso && item == (consumo.TomandoPilula ? ItemRapido.Pilula : consumo.Bebendo ? ItemRapido.Agua : ItemRapido.Barra);
+        }
+
+        public void Slot(int i, bool configurar = false)
+        {
+            if (i < 0 || i >= 8) return;
+            var item = ItemDoSlot(i);
+            if (configurar && i >= 4)
+            {
+                do { item = (ItemRapido)(((int)item + 1) % ((int)ItemRapido.Pilula + 1)); }
+                while (item != ItemRapido.Vazio && Quantidade(item) == 0);
+                extras[i - 4] = item;
+                return;
+            }
+            if (Quantidade(item) == 0 || combate.MaosOcupadas) return;
+            if (item == ItemRapido.Kit) { UsarKitMedico(); return; }
+            if (item == ItemRapido.Pilula) { GetComponent<ConsumiveisJogador>().Usar(false,true); return; }
+            if (item == ItemRapido.Agua || item == ItemRapido.Barra)
+            {
+                GetComponent<ConsumiveisJogador>().Usar(item == ItemRapido.Agua);
+                return;
+            }
+            var a = ArmaDe(item);
+            LimparAlvos();
+            combate.ArmaAtual = combate.ArmaAtual == a ? CombatePersonagem.Arma.Nenhuma : a;
+        }
+
+        /// <summary>Tiro para um ponto sorteado dentro da mira (quanto maior a mira, mais chance de errar).</summary>
+        Vector3 TiroDisperso(Vector2 mouse, IRecebeGolpe inimigo)
+        {
+            var mt = GetComponent<MiraTela>();
+            return PontoDeMira(mt ? mt.PontoDoTiro(mouse) : mouse, inimigo);
+        }
+
+        void CliqueEsquerdo(Vector2 tela, bool duplo)
+        {
+            if (!AlvoNoCursor(tela, out var inimigo, out var item, out var p)) return;
+            if (item)
+            {
+                PegarItem(item, duplo);
+                MostrarMarcador(item.Centro, new Color(1f, 0.85f, 0.3f));
+            }
+            else if (inimigo != null)
+            {
+                AtacarAlvo(inimigo, duplo);
+                MostrarMarcador(((Component)inimigo).transform.position, new Color(1f, 0.25f, 0.2f));
+            }
+            else
+            {
+                MoverPara(p, duplo);
+                MostrarMarcador(p, duplo);
+            }
+        }
+
+        readonly List<ItemChao> opcoesColeta = new List<ItemChao>();
+        ItemChao selecaoColeta;
+        int quadroScrollColeta = -1;
+        public bool UsouScrollColeta => quadroScrollColeta == Time.frameCount;
+        [Tooltip("Dist�ncia entre itens para mostrar uma lista de coleta (metros).")]
+        [Min(0)] public float raioGrupoColeta = .75f;
+
+        void AtualizarOpcoesDeColeta()
+        {
+            opcoesColeta.Clear();
+            if (!combate || combate.EmMorteOuNascimento || combate.Pegando ||
+                combate.Atacando || combate.MaosOcupadas) { selecaoColeta = null; return; }
+            var perto = ItemMaisProximo(raioTeclaPegar);
+            if (!perto) { selecaoColeta = null; return; }
+            var centro = perto.Centro;
+            foreach (var item in ItemChao.Todos)
+            {
+                if (!item || item.Coletado) continue;
+                if ((item.Centro - centro).sqrMagnitude <= raioGrupoColeta * raioGrupoColeta &&
+                    (item.Centro - transform.position).sqrMagnitude <= raioTeclaPegar * raioTeclaPegar)
+                    opcoesColeta.Add(item);
+            }
+            if (!opcoesColeta.Contains(selecaoColeta)) selecaoColeta = perto;
+        }
+
+        void TeclaPegar()
+        {
+            if (selecaoColeta && !selecaoColeta.Coletado) PegarItem(selecaoColeta);
+        }
+
+        GUIStyle estiloPegar;
+        void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || !cameraJogo || !selecaoColeta || opcoesColeta.Count == 0) return;
+            var ancora = opcoesColeta[0];
+            if (!ancora) return;
+            var linha = ancora.Linha;
+            var ponto = cameraJogo.WorldToScreenPoint(ancora.Centro + linha.deslocamento + Vector3.up * (linha.comprimento * .65f));
+            var tela = cameraJogo.pixelRect;
+            if (ponto.z <= 0 || !tela.Contains(new Vector2(ponto.x,ponto.y))) return;
+            if (estiloPegar == null)
+                estiloPegar = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
+            estiloPegar.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height / 62f),12,24);
+            float altura = estiloPegar.lineHeight + 6;
+            float y = Mathf.Clamp(Screen.height-ponto.y-altura/2, Screen.height-tela.yMax,
+                Mathf.Max(Screen.height-tela.yMax, Screen.height-tela.yMin-opcoesColeta.Count*(altura+2)));
+            var cor = GUI.color;
+            foreach (var item in opcoesColeta)
+            {
+                if (!item || item.Coletado) continue;
+                string texto = opcoesColeta.Count == 1 ? "[E] Pegar" : "[E] Pegar  " + item.nomeItem.Replace('_',' ');
+                float largura = estiloPegar.CalcSize(new GUIContent(texto)).x + 12;
+                var rect = new Rect(Mathf.Clamp(ponto.x+7,tela.xMin,Mathf.Max(tela.xMin,tela.xMax-largura)),y,largura,altura);
+                bool ativo = item == selecaoColeta;
+                GUI.color = new Color(0,0,0,ativo ? .55f : .20f);
+                GUI.DrawTexture(rect, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                estiloPegar.normal.textColor = ativo ? Color.white : new Color(.86f,.86f,.86f);
+                rect.x += 6;
+                GUI.Label(rect,texto,estiloPegar);
+                y += altura + 2;
+            }
+            GUI.color = cor;
+        }
+
+        static bool ShiftApertado()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed);
+#else
+            return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+#endif
+        }
+
+        /// <summary>Ponto do mapa sob o cursor (ignora o proprio personagem).</summary>
+        public bool PontoNoCursor(Vector2 telaPos, out Vector3 ponto)
+        {
+            ponto = Vector3.zero;
+            if (!cameraJogo) return false;
+            var raio = cameraJogo.ScreenPointToRay(telaPos);
+            var hits = Physics.RaycastAll(raio, 500f, ~0, QueryTriggerInteraction.Ignore);
+            float melhor = float.MaxValue;
+            bool achou = false;
+            foreach (var h in hits)
+            {
+                if (h.collider.transform.IsChildOf(transform)) continue;
+                if (h.distance < melhor) { melhor = h.distance; ponto = h.point; achou = true; }
+            }
+            if (!achou)
+            {
+                // sem colisor: usa o plano do chao na altura do personagem
+                var plano = new Plane(Vector3.up, transform.position);
+                if (plano.Raycast(raio, out float d)) { ponto = raio.GetPoint(d); achou = true; }
+            }
+            return achou;
+        }
+
+        // ------------------------------------------------------------------ marcador do clique
+
+        void MostrarMarcador(Vector3 p, bool correr) =>
+            MostrarMarcador(p, correr ? new Color(1f, 0.55f, 0.1f) : new Color(0.3f, 0.9f, 1f));
+
+        void MostrarMarcador(Vector3 p, Color cor)
+        {
+            if (!mostrarMarcador) return;
+            MarcadorClique.Criar(new Vector3(p.x, transform.position.y, p.z), cor, marcador);
+        }
+    }
+}
+
+

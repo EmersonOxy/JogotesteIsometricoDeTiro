@@ -1,0 +1,154 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1370802491434195378
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2857812022191273593}
+  - component: {fileID: 3613134932405639852}
+  - component: {fileID: 808489484025763078}
+  m_Layer: 0
+  m_Name: Pistola_Chao
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2857812022191273593
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370802491434195378}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3952429283286581332}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3613134932405639852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370802491434195378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 608f62419a340c94c96319a25c9cfd64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.ItemChao
+  nomeItem: Arma_Pistola
+  quantidade: 1
+  raioClique: 0.3
+  usarConfigCompartilhada: 0
+  linhaPropria:
+    mostrarLinha: 0
+    comprimento: 0.3
+    largura: 0.004
+    larguraMinimaTela: 1.6
+    inicioAfinar: 0.35
+    larguraPonta: 0.08
+    cor: {r: 1, g: 0.85, b: 0.45, a: 1}
+    brilho: 0.55
+    clarao: 0.12
+    larguraClarao: 3
+    opacidadeBase: 0.15
+    opacidadePonta: 0
+    pontoMaisForte: 0.25
+    deslocamento: {x: 0, y: 0, z: 0}
+    pulsar: 0.2
+    velocidadePulsar: 2
+--- !u!114 &808489484025763078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370802491434195378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95e59489340ea934ea179b65dc80c968, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.BrilhoArmaChao
+  material: {fileID: 2100000, guid: 9b8e6703091ea6f428619dd929bb6866, type: 2}
+  cor: {r: 1, g: 0.95, b: 0.8, a: 1}
+  intensidade: 1.4
+  largura: 0.07
+  periodo: 2.4
+  passagem: 0.85
+  baseBorda: 0.05
+--- !u!1001 &3554290098950072255
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2857812022191273593}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.017750002
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.01970001
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.043250002
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -569786342159772784, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+      propertyPath: m_Name
+      value: Modelo
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+--- !u!4 &3952429283286581332 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: df9fe899bc73b364ba00c2d6e185c542, type: 3}
+  m_PrefabInstance: {fileID: 3554290098950072255}
+  m_PrefabAsset: {fileID: 0}

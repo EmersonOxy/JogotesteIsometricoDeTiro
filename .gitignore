@@ -1,0 +1,14 @@
+/UnityProject/[Ll]ibrary/
+/UnityProject/[Tt]emp/
+/UnityProject/[Oo]bj/
+/UnityProject/[Ll]ogs/
+/UnityProject/UserSettings/
+/UnityProject/.vs/
+/UnityProject/.vscode/
+/UnityProject/*.csproj
+/UnityProject/*.sln*
+/Logs/
+/Blender/_quadros_gif/
+__pycache__/
+*.pyc
+*.blend1

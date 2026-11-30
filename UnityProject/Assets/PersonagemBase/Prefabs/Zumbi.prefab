@@ -1,0 +1,211 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &4088976943329742959
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5870991319769429979, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: -4916142151067773096, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: -4802348626134322664, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: -3024477488702427992, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: 919132149155446097, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_Name
+      value: Zumbi
+      objectReference: {fileID: 0}
+    - target: {fileID: 2084800106179073323, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: 4584522054710187816, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 326408897ec6ab2458024efdaed74085, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6056328756009165894, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: 7792348629274100415, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    - target: {fileID: 8366682395946621422, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6a14121e01ce942479d32d8b4f2ae3cd, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8174105227425177089}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2498533621919750311}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 927775035940002430}
+  m_SourcePrefab: {fileID: 100100000, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+--- !u!1 &3782917088015002942 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+  m_PrefabInstance: {fileID: 4088976943329742959}
+  m_PrefabAsset: {fileID: 0}
+--- !u!143 &8174105227425177089
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3782917088015002942}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 1.6
+  m_Radius: 0.28
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.02
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0.82, z: 0}
+--- !u!114 &2498533621919750311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3782917088015002942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f42293ab11b7016479ac0c5a07682132, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.Combatente
+  faccao: 1
+--- !u!114 &927775035940002430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3782917088015002942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ca5b650a2976da41b159bd8d471a868, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.InimigoZumbi
+  vidaMaxima: 60
+  voltarDepoisDe: 6
+  velocidade: 0.35
+  variacaoVelocidade: 0.2
+  giro: 120
+  raioSeparacao: 1.1
+  forcaSeparacao: 1.2
+  distanciaDesvio: 1.2
+  distanciaCerco: 4
+  espacoCerco: 75
+  raioVagar: 6
+  fatorVagar: 0.6
+  pausaVagar: {x: 1.5, y: 4}
+  distanciaVisao: 10
+  anguloVisao: 120
+  usarLinhaDeVisao: 1
+  ouvirCorrida: 8
+  ouvirAtaque: 6
+  percebePerto: 2
+  perderInteresse: 15
+  tempoMemoria: 3
+  tempoProcurar: 3
+  raioChamarGrupo: 6
+  dano: 15
+  alcanceAtaque: 1.05
+  margemAlcance: 0.4
+  momentoImpacto: 0.7
+  intervaloAtaque: 0.8
+  corGolpe: {r: 1, g: 0.15, b: 0.1, a: 1}
+  empurraoForte: 0.35
+  atordoarForte: 0.5
+  cancelarAtaque: 1
+  fatorLento: 0.45
+  tempoLentoTiro: 3
+  tempoNoChao: 1.8
+  dropMoedas: {fileID: 0}
+  chanceDrop: 1
+  moedasMin: 3
+  moedasMax: 12
+  atrasoDrop: 1.4
+  dropsExtras: []
+  sumirDepoisDe: 0
+  nascerAoSurgir: 0
+  alvo: {fileID: 0}

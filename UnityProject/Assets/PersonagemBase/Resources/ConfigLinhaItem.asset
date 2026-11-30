@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd62bc7572cd60d4585da882eb243a08, type: 3}
+  m_Name: ConfigLinhaItem
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.ConfigLinhaItem
+  linha:
+    mostrarLinha: 1
+    comprimento: 1
+    largura: 0.004
+    larguraMinimaTela: 1.6
+    inicioAfinar: 0.35
+    larguraPonta: 0.08
+    cor: {r: 1, g: 0.85, b: 0.45, a: 1}
+    brilho: 0.55
+    clarao: 0.12
+    larguraClarao: 3
+    opacidadeBase: 0.15
+    opacidadePonta: 0
+    pontoMaisForte: 0.25
+    deslocamento: {x: 0, y: 0, z: 0}
+    pulsar: 0.2
+    velocidadePulsar: 2

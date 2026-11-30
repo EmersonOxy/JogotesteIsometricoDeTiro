@@ -1,0 +1,11 @@
+Modulo;Vertices;Triangulos;Bordas
+Corpo_Cabeca;62;112;[10]
+Corpo_Torso;67;110;[5, 5, 8, 10]
+Corpo_Quadril;30;46;[4, 4, 8]
+Corpo_Bracos;26;34;[4, 4, 5, 5]
+Corpo_Antebracos;24;32;[4, 4, 4, 4]
+Corpo_Maos;24;36;[4, 4]
+Corpo_Coxas;24;32;[4, 4, 4, 4]
+Corpo_Pernas;32;48;[4, 4, 4, 4]
+Corpo_Pes;46;80;[4, 4]
+TOTAL;;530;

@@ -1,0 +1,11 @@
+Malha base do personagem
+------------------------
+"Proportional Low Poly Man | FREE Download" por Robin Butler (@StarTrekGuy)
+https://sketchfab.com/3d-models/proportional-low-poly-man-free-download-0bfd0e2b49a348a4b64b20cc8196e3b3
+Licenca: Creative Commons Attribution 4.0 (CC BY 4.0) - http://creativecommons.org/licenses/by/4.0/
+
+Modificacoes feitas neste projeto: escala para 1.70 m, conversao para T-pose, esqueleto Humanoid,
+pesos de skinning, divisao em modulos, blend shapes (Musculoso/Pesado/Magro), UVs e sockets.
+
+O autor pede: nao redistribuir como modelo proprio e sempre dar credito.
+Inclua este credito nos creditos do jogo.
