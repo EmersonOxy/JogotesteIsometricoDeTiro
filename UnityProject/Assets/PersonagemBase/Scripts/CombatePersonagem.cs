@@ -375,6 +375,7 @@ namespace PersonagemBase
                 if (paraAlvo.sqrMagnitude > 0.0001f && Vector3.Dot(paraAlvo.normalized, transform.forward) < 0.2f) continue; // so na frente
                 atingidos.Add(alvo);
                 bool estavaVivo = alvo.Vivo;
+                if (dano > 0) Respingos.Impacto(alvo, transform.position, dano);
                 alvo.ReceberGolpe(dano, transform.position, tipo != TipoAtaque.Soco);
                 if (estavaVivo && !alvo.Vivo) GetComponent<VidaJogador>()?.RegistrarEliminacao(alvo);
                 AoAcertar?.Invoke(alvo, tipo);

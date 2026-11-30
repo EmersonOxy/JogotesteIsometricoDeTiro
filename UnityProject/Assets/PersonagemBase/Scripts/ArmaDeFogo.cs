@@ -44,14 +44,15 @@ namespace PersonagemBase
 
         /// <summary>Aplica o tiro em quem foi atingido: cabeca (dano maior), tronco ou pernas (fica lento e pode cair).</summary>
         protected void AplicarTiro(IRecebeGolpe alvo, Vector3 ponto, int dano, bool forte)
-            => AplicarTiro(alvo, Tiros.Zona(((Component)alvo).transform, ponto), dano, forte);
+            => AplicarTiro(alvo, Tiros.Zona(((Component)alvo).transform, ponto), dano, forte, ponto);
 
-        protected void AplicarTiro(IRecebeGolpe alvo, ZonaTiro zona, int dano, bool forte)
+        protected void AplicarTiro(IRecebeGolpe alvo, ZonaTiro zona, int dano, bool forte, Vector3 ponto)
         {
             bool vivo = alvo.Vivo;
             UltimaZona = zona;
             float mult = zona == ZonaTiro.Cabeca ? multiplicadorCabeca : zona == ZonaTiro.Pernas ? multiplicadorPernas : 1f;
             int final = Mathf.Max(1, Mathf.RoundToInt(dano * mult));
+            if (dano > 0) Respingos.Impacto(alvo, transform.position, final, ponto);
             if (alvo is IRecebeTiro rt) rt.ReceberTiro(final, transform.position, forte, zona, ChanceDerrubar);
             else alvo.ReceberGolpe(final, transform.position, forte);
             if (vivo && !alvo.Vivo) GetComponent<VidaJogador>()?.RegistrarEliminacao(alvo);
@@ -79,7 +80,7 @@ namespace PersonagemBase
                 fim = corpo.ponto;
                 var eu = GetComponent<Combatente>();
                 bool mesmo = eu && corpo.quem && eu.faccao == corpo.quem.faccao;
-                if (!mesmo) AplicarTiro(corpo.alvo, corpo.zona, dano, forte);
+                if (!mesmo) AplicarTiro(corpo.alvo, corpo.zona, dano, forte, corpo.ponto);
             }
             else if (temObj)
             {

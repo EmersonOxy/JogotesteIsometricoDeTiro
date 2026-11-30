@@ -676,6 +676,7 @@ namespace PersonagemBase
             if (Vector3.Dot(delta.normalized, transform.forward) < 0.3f) return;           // so na frente
             if (alvoCombate) alvoCombate.LevarDano(true);
             var recebe = alvo.GetComponent<IRecebeGolpe>();
+            if (recebe != null && dano > 0) Respingos.Impacto(recebe, transform.position, dano);
             recebe?.ReceberGolpe(dano, transform.position, true);
             Debug.Log($"[InimigoZumbi] acertou {alvo.name} (-{dano})");
         }

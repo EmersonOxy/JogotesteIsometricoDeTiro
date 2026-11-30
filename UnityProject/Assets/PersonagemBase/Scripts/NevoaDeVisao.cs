@@ -36,7 +36,7 @@ namespace PersonagemBase
             var centro = jogador.transform.position;
             float inicio = Mathf.Max(0, jogador.inicioNevoa);
             material.SetVector("_Centro", new Vector4(centro.x, centro.y, centro.z, inicio));
-            var cor = jogador.corNevoa;
+            var cor = jogador.corNevoa * CicloDiaNoite.LuzDaNevoa;
             material.SetVector("_Nevoa", new Vector4(cor.r,cor.g,cor.b,Mathf.Max(inicio+.01f,jogador.limiteNevoa)));
             material.SetFloat("_Forca", jogador.forcaNevoa);
             var pos = cam.transform.position + cam.transform.forward * (cam.nearClipPlane + 1);
