@@ -257,10 +257,20 @@ namespace PersonagemBase
         public float TempoCura => tempoCura;
 
         /// <summary>Enfaixa o braco. Retorna false se agora nao pode (morto, atacando, pegando item...).</summary>
-        public bool Curar()
+        bool lavando;
+        public bool Curar() => IniciarBandagem(false);
+
+        public bool LavarComAgua()
+        {
+            var itens = GetComponent<ConsumiveisJogador>();
+            return itens && itens.aguas > 0 && Respingos.EstaSujo(GetComponent<Combatente>()) && IniciarBandagem(true);
+        }
+
+        bool IniciarBandagem(bool lavar)
         {
             if (EmMorteOuNascimento || Atacando || Pegando || MaosOcupadas) return false;
             animator.SetTrigger(Curar_);
+            lavando = lavar;
             tempoCura = 0f;
             curou = false;
             AtualizarArma();
@@ -318,7 +328,13 @@ namespace PersonagemBase
             if (tempoCura >= 0f)
             {
                 tempoCura += dt;
-                if (!curou && tempoCura >= momentoCura) { curou = true; AoCurar?.Invoke(); }
+                if (!curou && tempoCura >= momentoCura) { curou = true;
+                    if (!lavando) AoCurar?.Invoke();
+                    else if (GetComponent<ConsumiveisJogador>() is ConsumiveisJogador itens && itens.aguas > 0)
+                    {
+                        itens.aguas--;
+                        Respingos.Lavar(GetComponent<Combatente>());
+                    } }
                 if (tempoCura >= duracaoCura) { tempoCura = -1f; AtualizarArma(); AoMudarCura?.Invoke(false); }
             }
             // momento do impacto do golpe
@@ -375,7 +391,13 @@ namespace PersonagemBase
                 if (paraAlvo.sqrMagnitude > 0.0001f && Vector3.Dot(paraAlvo.normalized, transform.forward) < 0.2f) continue; // so na frente
                 atingidos.Add(alvo);
                 bool estavaVivo = alvo.Vivo;
-                if (dano > 0) Respingos.Impacto(alvo, transform.position, dano);
+                if (dano > 0)
+                {
+                    var membro = tipo == TipoAtaque.Chute || tipo == TipoAtaque.ChuteLateral ? HumanBodyBones.RightFoot :
+                        tipo == TipoAtaque.Cruzado ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand;
+                    var ponta = animator.GetBoneTransform(membro);
+                    Respingos.Impacto(alvo, transform.position, dano,col.ClosestPoint(ponta ? ponta.position : centro));
+                }
                 alvo.ReceberGolpe(dano, transform.position, tipo != TipoAtaque.Soco);
                 if (estavaVivo && !alvo.Vivo) GetComponent<VidaJogador>()?.RegistrarEliminacao(alvo);
                 AoAcertar?.Invoke(alvo, tipo);

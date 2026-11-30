@@ -158,6 +158,19 @@ namespace PersonagemBase
             return vermelho;
         }
 
+        static Rect AreaSlot(int i)
+        {
+            float esc = Screen.height / 1080f;
+            return new Rect(Screen.width-120*esc, Screen.height-(120+(7-i)*98)*esc,88*esc,88*esc);
+        }
+
+        public static int SlotSobMouse(Vector2 tela)
+        {
+            tela.y = Screen.height-tela.y;
+            for(int i=0;i<8;i++) if(AreaSlot(i).Contains(tela)) return i;
+            return -1;
+        }
+
         void Texto(Rect r, string t, GUIStyle st, float esc)
         {
             GUI.Label(new Rect(r.x + 1.5f * esc, r.y + 1.5f * esc, r.width, r.height), t, sombra);
@@ -248,10 +261,10 @@ namespace PersonagemBase
             {
                 var item = controle.ItemDoSlot(i);
                 int quantidade = controle.Quantidade(item);
-                bool tem = quantidade > 0, eq = controle.Equipado(item);
+                bool tem = quantidade > 0, eq = controle.Selecionado >= 0 ? controle.Selecionado == i : controle.Equipado(item);
                 float x = Screen.width - m - s;
                 float yy = Screen.height - m - s - (7 - i) * (s + gap);
-                var q = new Rect(x, yy, s, s);
+                var q = AreaSlot(i);
                 if (eq)
                 {
                     float b = 16f * esc;

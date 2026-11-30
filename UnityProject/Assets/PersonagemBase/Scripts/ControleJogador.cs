@@ -30,6 +30,22 @@ namespace PersonagemBase
 
         [Header("Velocidades (iguais as das animacoes)")]
         [Min(0)] public float velocidadeDuranteAcao = .65f;
+        [Min(0)] public float velocidadeAgachado = .72f;
+        [Header("Cone de vis�o")]
+        public bool usarCone = true;
+        [Range(1,360)] public float anguloCone = 125;
+        [Range(0,90)] public float suavidadeCone = 12;
+        [Min(0)] public float raioLivreCone = 1.8f;
+        [Min(.1f)] public float alcanceCone = 15;
+        [Range(0,1)] public float opacidadeExterior = .22f;
+        public Color corExterior = new Color(.035f,.046f,.055f);
+        [Header("Furtividade")]
+        [Range(.05f,1)] public float visibilidadeAgachado = .55f;
+        [Range(.05f,1)] public float dispersaoAgachado = .65f;
+        public bool Agachado => agachar && camadaAgachado >= 0 && animator.GetLayerWeight(camadaAgachado) > .5f;
+        bool agachar, agachadoAlternado;
+        int camadaBracosAgachados;
+        int camadaAgachado;
         public float velocidadeAndar = 1.4f;
         public float velocidadeCorrer = 2.7f;
         [Tooltip("Igual a da animacao Andar_Inicio (1,4 m/s em 0,54 s): o pe nao escorrega ao comecar a andar")]
@@ -103,6 +119,7 @@ namespace PersonagemBase
         bool tiroPendente;
         float tempoPosTiro = -1f;
         bool miraManual;
+        public bool MirandoManual => miraManual;
         IRecebeGolpe alvoInimigo;
         Transform alvoInimigoT;
         ItemChao alvoItem, itemPegando;
@@ -119,6 +136,8 @@ namespace PersonagemBase
         void Awake()
         {
             animator = GetComponent<Animator>();
+            camadaBracosAgachados = animator.GetLayerIndex("BracosAgachados");
+            camadaAgachado = animator.GetLayerIndex("Agachado");
             necessidades = GetComponent<VidaJogador>();
 
             controlador = GetComponent<CharacterController>();
@@ -132,17 +151,21 @@ namespace PersonagemBase
         void Update()
         {
             AtualizarOpcoesDeColeta();
-            if (opcoesColeta.Count > 1)
+#if ENABLE_INPUT_SYSTEM
+            bool soltouTab = Keyboard.current != null && Keyboard.current.tabKey.wasReleasedThisFrame;
+#else
+            bool soltouTab = Input.GetKeyUp(KeyCode.Tab);
+#endif
+            float giro = CameraIsometrica.LerScroll();
+            if (CameraIsometrica.TabPressionado && giro != 0)
             {
-                float giro = CameraIsometrica.LerScroll();
-                if (Mathf.Abs(giro) > .01f)
-                {
-                    int n = opcoesColeta.Count;
-                    int passo = Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(giro))) % n;
-                    int indice = opcoesColeta.IndexOf(selecaoColeta);
-                    selecaoColeta = opcoesColeta[(indice + n + (giro < 0 ? passo : -passo)) % n];
-                    quadroScrollColeta = Time.frameCount;
-                }
+                tabComScroll = true;
+                AlternarColeta(giro < 0 ? 1 : -1);
+            }
+            if (soltouTab)
+            {
+                if (!tabComScroll) AlternarColeta(1);
+                tabComScroll = false;
             }
             LerEntrada();
             Tick(Time.deltaTime, ShiftApertado());
@@ -194,6 +217,8 @@ namespace PersonagemBase
                 if (temCorpo && (!temObj || corpo.distancia < obj.distance)) return corpo.ponto;
                 if (temObj && (inimigo == null || obj.collider.GetComponentInParent<IRecebeGolpe>() != null)) return obj.point;
             }
+            if (cameraJogo && Cursor.lockState == CursorLockMode.Locked)
+                return cameraJogo.ScreenPointToRay(telaPos).GetPoint(70);
             if (inimigo != null) return ((Component)inimigo).transform.position + Vector3.up * 1.1f;
             if (cameraJogo)
             {
@@ -284,7 +309,7 @@ namespace PersonagemBase
             bool paradoPorDano = combate && combate.ParadoPorDano;
             var dirTeclado = DirecaoTeclado();
             bool teclado = dirTeclado.sqrMagnitude > .01f;
-            bool correr = (teclado ? shift : destino.HasValue && (shift || ordemCorrer)) &&
+            bool correr = !agachar && (teclado ? shift : destino.HasValue && (shift || ordemCorrer)) &&
                           (!necessidades || necessidades.PodeCorrer);
             bool armaOcupada = ComArmaDeFogo && (atirador.Mirando || atirador.Atirando || atirador.Recarregando ||
                                  (atirador is AtiradorRifle rifle && rifle.ManobrandoFerrolho));
@@ -337,17 +362,19 @@ namespace PersonagemBase
                 }
             }
 
+            if (agachar) alvo = Mathf.Min(alvo, velocidadeAgachado);
             if (lenta) alvo = Mathf.Min(alvo, velocidadeDuranteAcao);
             float taxa = alvo > velocidadeAtual
                 ? (alvo > velocidadeAndar + 0.1f ? aceleracaoCorrer : aceleracaoAndar)
                 : (velocidadeAtual > velocidadeAndar + 0.1f ? desaceleracaoCorrer : desaceleracaoAndar);
             velocidadeAtual = Mathf.MoveTowards(velocidadeAtual, alvo, taxa * dt);
             if (lenta) velocidadeAtual = Mathf.Min(velocidadeAtual, velocidadeDuranteAcao);
+            if (agachar) velocidadeAtual = Mathf.Min(velocidadeAtual, velocidadeAgachado);
             if (bloqueado) velocidadeAtual = 0f;
 
             // o tronco (cabeca primeiro) vira para o novo lado; o corpo gira atras dele
             float alvoTronco = 0f;
-            if (direcao.sqrMagnitude > 0f && !(lenta && ComArmaDeFogo && atirador.Mirando))
+            if (direcao.sqrMagnitude > 0f && !miraManual && !(lenta && ComArmaDeFogo && atirador.Mirando))
             {
                 float diferenca = Vector3.SignedAngle(transform.forward, direcao, Vector3.up);   // + = direita
                 alvoTronco = Mathf.Clamp(-diferenca / anguloTroncoMaximo, -1f, 1f);           // + = esquerda
@@ -358,13 +385,24 @@ namespace PersonagemBase
 
             // gravidade simples para manter o personagem no chao
             quedaVertical = controlador.isGrounded ? -1f : quedaVertical - 9.81f * dt;
-            var passo = lenta && direcao.sqrMagnitude > 0f ? direcao : transform.forward;
+            var passo = (lenta || miraManual) && direcao.sqrMagnitude > 0f ? direcao : transform.forward;
             var movimento = passo * (velocidadeAtual * dt * (necessidades ? necessidades.FatorPasso : 1f)) + Vector3.up * (quedaVertical * dt);
             if (controlador.enabled) controlador.Move(movimento);
 
             if (necessidades) necessidades.AtualizarFolego(alvo > velocidadeAndar && velocidadeAtual > velocidadeAndar, dt);
             int pernas = animator.GetLayerIndex("PassosDuranteAcao");
             if (pernas >= 0) animator.SetLayerWeight(pernas, lenta && !bloqueado && velocidadeAtual > .04f ? 1f : 0f);
+            if (camadaAgachado >= 0)
+            {
+                float peso = animator.GetLayerWeight(camadaAgachado);
+                animator.SetLayerWeight(camadaAgachado, Mathf.MoveTowards(peso, agachar && !bloqueado ? 1f : 0f, dt * 6f));
+            }
+            if (camadaBracosAgachados >= 0)
+            {
+                bool bracosLivres = !bloqueado && !lenta && (!combate || combate.ArmaAtual == CombatePersonagem.Arma.Nenhuma);
+                float peso = animator.GetLayerWeight(camadaBracosAgachados);
+                animator.SetLayerWeight(camadaBracosAgachados, Mathf.MoveTowards(peso, agachar && bracosLivres ? 1f : 0f, dt * 6f));
+            }
             animator.SetFloat(Velocidade, velocidadeAtual);
             animator.SetFloat(VelocidadeAlvo, alvo);
         }
@@ -560,41 +598,60 @@ namespace PersonagemBase
 
         // ------------------------------------------------------------------ entrada
 
+        int arrastando = -1;
+        readonly int[] ordemSlots = {0,1,2,3,4,5,6,7};
+        public int Selecionado { get; private set; } = -1;
+
+        void ComandarMouse(Vector2 mouse, bool mirar, bool pressionou, bool soltou)
+        {
+            bool central = Cursor.lockState == CursorLockMode.Locked;
+            int slot = central ? -1 : VidaJogador.SlotSobMouse(mouse);
+            if (pressionou && slot >= 0) { arrastando = slot; Slot(slot); }
+            if (soltou && arrastando >= 0)
+            {
+                if (slot >= 0)
+                {
+                    (ordemSlots[slot], ordemSlots[arrastando]) = (ordemSlots[arrastando], ordemSlots[slot]);
+                    Selecionado = slot;
+                }
+                arrastando = -1;
+            }
+            float scroll = CameraIsometrica.LerScroll();
+            if (!CameraIsometrica.TabPressionado && !CameraIsometrica.AltPressionado && scroll != 0)
+                Slot(Selecionado < 0 ? (scroll < 0 ? 0 : 7) : (Selecionado + (scroll < 0 ? 1 : 7)) % 8);
+            if (slot >= 0 || arrastando >= 0) pressionou = mirar = false;
+            if (central) mouse = new Vector2(Screen.width,Screen.height)*.5f;
+            miraManual = mirar;
+            if (ComArmaDeFogo) atirador.Mirar(mirar);
+            if (!mirar && !pressionou) return;
+            var ponto = PontoDeMira(mouse,null);
+            if (mirar && ComArmaDeFogo) MirarEm(ponto,Time.deltaTime);
+            else if (mirar)
+            {
+                var dir = Vector3.ProjectOnPlane(ponto-transform.position,Vector3.up);
+                if (dir.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(dir);
+            }
+            if (!pressionou || !combate || combate.MaosOcupadas) return;
+            var item = Selecionado >= 0 ? ItemDoSlot(Selecionado) : ItemRapido.Vazio;
+            if ((int)item >= (int)ItemRapido.Kit && Quantidade(item) > 0) { UsarSelecionado(item); return; }
+            if (ComArmaDeFogo) atirador.Atirar(TiroDisperso(mouse,null));
+            else AtacarEm(central && !mirar ? transform.position + transform.forward : ponto);
+        }
+
+        void SelecionarMaosLivres()
+        {
+            if (combate.MaosOcupadas) return;
+            LimparAlvos();
+            Selecionado = -1;
+            combate.ArmaAtual = CombatePersonagem.Arma.Nenhuma;
+        }
+
         void LerEntrada()
         {
 #if ENABLE_INPUT_SYSTEM
             var m = Mouse.current;
             var k = Keyboard.current;
-            if (m != null)
-            {
-                if (ComArmaDeFogo && m.rightButton.isPressed)
-                {
-                    // pistola: segurando o botao direito mira; o esquerdo atira
-                    if (m.rightButton.wasPressedThisFrame) { LimparAlvos(); miraManual = true; }
-                    if (AlvoNoCursor(m.position.ReadValue(), out var inimigoMira, out _, out var pm))
-                    {
-                        var mira = PontoDeMira(m.position.ReadValue(), inimigoMira);
-                        MirarEm(mira, Time.deltaTime);
-                        if (m.leftButton.wasPressedThisFrame) atirador.Atirar(TiroDisperso(m.position.ReadValue(), inimigoMira));
-                    }
-                }
-                else
-                {
-                    if (miraManual) { miraManual = false; if (atirador) atirador.Mirar(false); }
-                    if (m.leftButton.wasPressedThisFrame)
-                    {
-                        bool duplo = Time.time - ultimoClique <= tempoCliqueDuplo;
-                        ultimoClique = Time.time;
-                        CliqueEsquerdo(m.position.ReadValue(), duplo);
-                    }
-                    else if (m.leftButton.isPressed && !TemAlvo && PontoNoCursor(m.position.ReadValue(), out var p2))
-                    {
-                        MoverPara(p2, ordemCorrer);    // segurando: segue o cursor
-                    }
-                    if (!ComArmaDeFogo && m.rightButton.wasPressedThisFrame && PontoNoCursor(m.position.ReadValue(), out var alvo))
-                        AtacarEm(alvo);
-                }
-            }
+            if (m != null) ComandarMouse(m.position.ReadValue(), m.rightButton.isPressed, m.leftButton.wasPressedThisFrame, m.leftButton.wasReleasedThisFrame);
             entradaTeclado = Vector2.zero;
             if (k != null)
             {
@@ -603,70 +660,55 @@ namespace PersonagemBase
                 if (k.dKey.isPressed || k.rightArrowKey.isPressed) entradaTeclado.x += 1f;
                 if (k.aKey.isPressed || k.leftArrowKey.isPressed) entradaTeclado.x -= 1f;
             }
+            if (k != null && k.cKey.wasPressedThisFrame) agachadoAlternado = !agachadoAlternado;
+            agachar = agachadoAlternado || (k != null && (k.leftCtrlKey.isPressed || k.rightCtrlKey.isPressed));
             if (k != null && combate)
             {
+                if (k.digit0Key.wasPressedThisFrame) SelecionarMaosLivres();
                 if (k.digit1Key.wasPressedThisFrame) Slot(0);
                 if (k.digit2Key.wasPressedThisFrame) Slot(1);
                 if (k.digit3Key.wasPressedThisFrame) Slot(2);
                 if (k.digit4Key.wasPressedThisFrame) Slot(3);
-                bool configurar = k.leftCtrlKey.isPressed || k.rightCtrlKey.isPressed;
-                if (k.digit5Key.wasPressedThisFrame) Slot(4, configurar);
-                if (k.digit6Key.wasPressedThisFrame) Slot(5, configurar);
-                if (k.digit7Key.wasPressedThisFrame) Slot(6, configurar);
-                if (k.digit8Key.wasPressedThisFrame) Slot(7, configurar);
+                if (k.digit5Key.wasPressedThisFrame) Slot(4);
+                if (k.digit6Key.wasPressedThisFrame) Slot(5);
+                if (k.digit7Key.wasPressedThisFrame) Slot(6);
+                if (k.digit8Key.wasPressedThisFrame) Slot(7);
                 if (k.kKey.wasPressedThisFrame) { destino = null; combate.Morrer(); }
                 if (k.rKey.wasPressedThisFrame) { if (combate.Morto) combate.Renascer(); else if (atirador) atirador.Recarregar(); }
                 if (k.nKey.wasPressedThisFrame) combate.Nascer();
-                if (k.qKey.wasPressedThisFrame) { LimparAlvos(); combate.TrocarArma(); }
-                if (k.eKey.wasPressedThisFrame) TeclaPegar();
+                if (k.qKey.wasPressedThisFrame) { LimparAlvos(); combate.TrocarArma(); Selecionado = -1; }
+                if (k.eKey.wasReleasedThisFrame) TeclaPegar();
                 if (k.bKey.wasPressedThisFrame) GetComponent<ConsumiveisJogador>()?.Usar(true);
-                if (k.cKey.wasPressedThisFrame) GetComponent<ConsumiveisJogador>()?.Usar(false);
+                if (k.zKey.wasPressedThisFrame) GetComponent<ConsumiveisJogador>()?.Usar(false);
+                if (k.lKey.wasPressedThisFrame) combate.LavarComAgua();
                 if (k.hKey.wasPressedThisFrame) UsarKitMedico();
             }
 #else
-            if (ComArmaDeFogo && Input.GetMouseButton(1))
-            {
-                if (Input.GetMouseButtonDown(1)) { LimparAlvos(); miraManual = true; }
-                if (AlvoNoCursor(Input.mousePosition, out var inimigoMira, out _, out var pm))
-                {
-                    var mira = PontoDeMira(Input.mousePosition, inimigoMira);
-                    MirarEm(mira, Time.deltaTime);
-                    if (Input.GetMouseButtonDown(0)) atirador.Atirar(TiroDisperso(Input.mousePosition, inimigoMira));
-                }
-            }
-            else
-            {
-                if (miraManual) { miraManual = false; if (atirador) atirador.Mirar(false); }
-                if (Input.GetMouseButtonDown(0))
-                {
-                    bool duplo = Time.time - ultimoClique <= tempoCliqueDuplo;
-                    ultimoClique = Time.time;
-                    CliqueEsquerdo(Input.mousePosition, duplo);
-                }
-                else if (Input.GetMouseButton(0) && !TemAlvo && PontoNoCursor(Input.mousePosition, out var p2)) MoverPara(p2, ordemCorrer);
-                if (!ComArmaDeFogo && Input.GetMouseButtonDown(1) && PontoNoCursor(Input.mousePosition, out var alvo)) AtacarEm(alvo);
-            }
+            ComandarMouse(Input.mousePosition, Input.GetMouseButton(1), Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0));
             entradaTeclado = Vector2.zero;
+            if (Input.GetKeyDown(KeyCode.C)) agachadoAlternado = !agachadoAlternado;
+            agachar = agachadoAlternado || Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
             if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) entradaTeclado.y += 1f;
             if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) entradaTeclado.y -= 1f;
             if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) entradaTeclado.x += 1f;
             if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) entradaTeclado.x -= 1f;
             if (combate)
             {
+                if (Input.GetKeyDown(KeyCode.Alpha0)) SelecionarMaosLivres();
                 if (Input.GetKeyDown(KeyCode.Alpha1)) Slot(0);
                 if (Input.GetKeyDown(KeyCode.Alpha2)) Slot(1);
                 if (Input.GetKeyDown(KeyCode.Alpha3)) Slot(2);
                 if (Input.GetKeyDown(KeyCode.Alpha4)) Slot(3);
-                bool configurar = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
                 for (int i = 4; i < 8; i++)
-                    if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) Slot(i, configurar);
+                    if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) Slot(i);
                 if (Input.GetKeyDown(KeyCode.K)) { destino = null; combate.Morrer(); }
                 if (Input.GetKeyDown(KeyCode.R)) { if (combate.Morto) combate.Renascer(); else if (atirador) atirador.Recarregar(); }
                 if (Input.GetKeyDown(KeyCode.N)) combate.Nascer();
-                if (Input.GetKeyDown(KeyCode.Q)) { LimparAlvos(); combate.TrocarArma(); }
-                if (Input.GetKeyDown(KeyCode.E)) TeclaPegar();
+                if (Input.GetKeyDown(KeyCode.Q)) { LimparAlvos(); combate.TrocarArma(); Selecionado = -1; }
+                if (Input.GetKeyUp(KeyCode.E)) TeclaPegar();
                 if (Input.GetKeyDown(KeyCode.B)) GetComponent<ConsumiveisJogador>()?.Usar(true);
-                if (Input.GetKeyDown(KeyCode.C)) GetComponent<ConsumiveisJogador>()?.Usar(false);
+                if (Input.GetKeyDown(KeyCode.Z)) GetComponent<ConsumiveisJogador>()?.Usar(false);
+                if (Input.GetKeyDown(KeyCode.L)) combate.LavarComAgua();
                 if (Input.GetKeyDown(KeyCode.H)) UsarKitMedico();
             }
 #endif
@@ -684,7 +726,7 @@ namespace PersonagemBase
             if (livre >= 0) extras[livre] = item;
         }
 
-        public ItemRapido ItemDoSlot(int i) => i < 4 ? (ItemRapido)(i + 1) : extras[i - 4];
+        public ItemRapido ItemDoSlot(int i) => ordemSlots[i] < 4 ? (ItemRapido)(ordemSlots[i] + 1) : extras[ordemSlots[i] - 4];
 
         static CombatePersonagem.Arma ArmaDe(ItemRapido item)
         {
@@ -725,14 +767,22 @@ namespace PersonagemBase
         {
             if (i < 0 || i >= 8) return;
             var item = ItemDoSlot(i);
-            if (configurar && i >= 4)
+            if (configurar && ordemSlots[i] >= 4)
             {
                 do { item = (ItemRapido)(((int)item + 1) % ((int)ItemRapido.Pilula + 1)); }
                 while (item != ItemRapido.Vazio && Quantidade(item) == 0);
-                extras[i - 4] = item;
+                extras[ordemSlots[i] - 4] = item;
                 return;
             }
-            if (Quantidade(item) == 0 || combate.MaosOcupadas) return;
+            if (combate.MaosOcupadas) return;
+            Selecionado = i;
+            LimparAlvos();
+            combate.ArmaAtual = Quantidade(item) > 0 ? ArmaDe(item) : CombatePersonagem.Arma.Nenhuma;
+        }
+
+        void UsarSelecionado(ItemRapido item)
+        {
+            if (Quantidade(item) == 0) return;
             if (item == ItemRapido.Kit) { UsarKitMedico(); return; }
             if (item == ItemRapido.Pilula) { GetComponent<ConsumiveisJogador>().Usar(false,true); return; }
             if (item == ItemRapido.Agua || item == ItemRapido.Barra)
@@ -740,9 +790,6 @@ namespace PersonagemBase
                 GetComponent<ConsumiveisJogador>().Usar(item == ItemRapido.Agua);
                 return;
             }
-            var a = ArmaDe(item);
-            LimparAlvos();
-            combate.ArmaAtual = combate.ArmaAtual == a ? CombatePersonagem.Arma.Nenhuma : a;
         }
 
         /// <summary>Tiro para um ponto sorteado dentro da mira (quanto maior a mira, mais chance de errar).</summary>
@@ -774,8 +821,14 @@ namespace PersonagemBase
 
         readonly List<ItemChao> opcoesColeta = new List<ItemChao>();
         ItemChao selecaoColeta;
-        int quadroScrollColeta = -1;
-        public bool UsouScrollColeta => quadroScrollColeta == Time.frameCount;
+        bool tabComScroll;
+        void AlternarColeta(int passo)
+        {
+            int n = opcoesColeta.Count;
+            if (n < 2) return;
+            int indice = opcoesColeta.IndexOf(selecaoColeta);
+            selecaoColeta = opcoesColeta[(indice + n + passo) % n];
+        }
         [Tooltip("Dist�ncia entre itens para mostrar uma lista de coleta (metros).")]
         [Min(0)] public float raioGrupoColeta = .75f;
 
@@ -822,7 +875,7 @@ namespace PersonagemBase
             foreach (var item in opcoesColeta)
             {
                 if (!item || item.Coletado) continue;
-                string texto = opcoesColeta.Count == 1 ? "[E] Pegar" : "[E] Pegar  " + item.nomeItem.Replace('_',' ');
+                string texto = "[E] Pegar  " + item.nomeItem.Replace('_',' ');
                 float largura = estiloPegar.CalcSize(new GUIContent(texto)).x + 12;
                 var rect = new Rect(Mathf.Clamp(ponto.x+7,tela.xMin,Mathf.Max(tela.xMin,tela.xMax-largura)),y,largura,altura);
                 bool ativo = item == selecaoColeta;

@@ -142,9 +142,10 @@ namespace PersonagemBase
         void Update()
         {
             var a = ArmaAtiva();
-            visivel = a && !(combate && (combate.Morto || combate.MaosOcupadas));
+            bool miraSemArma = !a && controle && controle.MirandoManual;
+            visivel = (a || miraSemArma) && !(combate && (combate.Morto || combate.MaosOcupadas));
             MostrarCursor(!visivel);
-            if (!a) { raio = -1f; abertura = 0f; deslocamento = Vector2.zero; }
+            if (!a && !miraSemArma) { raio = -1f; abertura = 0f; deslocamento = Vector2.zero; }
             else
             {
                 var c = Config(a);
@@ -155,7 +156,8 @@ namespace PersonagemBase
                 float andando = controle ? Mathf.Clamp01(controle.VelocidadeAtual / Mathf.Max(0.1f, controle.velocidadeCorrer)) : 0f;
                 parado = andando < 0.05f ? Mathf.Min(1f, parado + dt / Mathf.Max(0.05f, tempoParado)) : 0f;
                 float fParado = Mathf.Lerp(1f, fatorParado, parado);
-                float alvo = (a.Mirando ? c.raioMirando : c.raioSemMirar) * (1f + abertura) * (1f + abrirAndando * andando) * fParado;
+                float alvo = ((miraSemArma || a.Mirando) ? c.raioMirando : c.raioSemMirar) * (1f + abertura) * (1f + abrirAndando * andando) * fParado;
+                if (controle && controle.Agachado) alvo *= controle.dispersaoAgachado;
                 raio = raio < 0f ? alvo : Mathf.Lerp(raio, alvo, 1f - Mathf.Exp(-suavidade * dt));
                 float alvoCor = NaCabeca(a) ? 1f : 0f;
                 vermelho = Mathf.MoveTowards(vermelho, alvoCor, velocidadeCor * dt);
@@ -173,7 +175,7 @@ namespace PersonagemBase
             float esc = Screen.height / 1080f;
             float e = Mathf.Max(1f, espessura * esc), ec = espessuraContorno * esc;
             AtualizarTextura(raio * esc, e, ec);
-            var m = Event.current.mousePosition + new Vector2(deslocamento.x, -deslocamento.y) * esc;   // GUI: y para baixo
+            var m = (Cursor.lockState == CursorLockMode.Locked ? new Vector2(Screen.width,Screen.height)*.5f : Event.current.mousePosition) + new Vector2(deslocamento.x, -deslocamento.y) * esc;   // GUI: y para baixo
             GUI.DrawTexture(new Rect(m.x - ladoTex * 0.5f, m.y - ladoTex * 0.5f, ladoTex, ladoTex), textura);
             var arma = ArmaAtiva();
             if (arma && arma.Recarregando)
@@ -273,11 +275,12 @@ namespace PersonagemBase
         {
             var cam = Camera.main;
             if (!cam) return false;
-            var r = cam.ScreenPointToRay(PosicaoMouse());
+            var r = cam.ScreenPointToRay(Cursor.lockState == CursorLockMode.Locked ? new Vector2(Screen.width,Screen.height)*.5f : PosicaoMouse());
             if (!Tiros.PrimeiroCorpo(r, 300f, transform, out var corpo)) return false;
             if (corpo.zona != ZonaTiro.Cabeca || !corpo.quem || corpo.quem.faccao == Faccao.Jogador) return false;
             if (Tiros.PrimeiroObjeto(r, corpo.distancia, transform, out _)) return false;          // algo na frente (na tela)
             // o tiro sai do cano: a linha do cano ate a cabeca precisa chegar nessa mesma cabeca
+            if (!arma) return true;
             var boca = arma.Boca;
             var dir = corpo.ponto - boca;
             float dist = dir.magnitude;

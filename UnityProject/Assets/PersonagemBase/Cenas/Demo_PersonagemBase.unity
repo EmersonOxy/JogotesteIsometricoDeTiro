@@ -716,6 +716,16 @@ MonoBehaviour:
   inicioNevoa: 6
   limiteNevoa: 12
   velocidadeDuranteAcao: 0.65
+  velocidadeAgachado: 0.72
+  usarCone: 1
+  anguloCone: 125
+  suavidadeCone: 12
+  raioLivreCone: 1.8
+  alcanceCone: 15
+  opacidadeExterior: 0.22
+  corExterior: {r: 0.035, g: 0.046, b: 0.055, a: 1}
+  visibilidadeAgachado: 0.55
+  dispersaoAgachado: 0.65
   velocidadeAndar: 1.4
   velocidadeCorrer: 2.7
   aceleracaoAndar: 2.5925925
@@ -2195,8 +2205,8 @@ MonoBehaviour:
   prefabZumbi: {fileID: 3782917088015002942, guid: a2fc599a294eeb04b816d0f1ab237251, type: 3}
   dropMoedas: {fileID: 0}
   jogador: {fileID: 128385874}
-  maxVivos: 1
-  iniciais: 1
+  maxVivos: 100
+  iniciais: 100
   intervalo: 5
   area: {x: 150, y: 150}
   distanciaMinJogador: 12
@@ -7061,6 +7071,7 @@ GameObject:
   - component: {fileID: 1569874961}
   - component: {fileID: 1569874960}
   - component: {fileID: 1569874959}
+  - component: {fileID: 1569874963}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -7084,12 +7095,16 @@ MonoBehaviour:
   deslocamentoAlvo: {x: 0, y: 1, z: 0}
   inclinacao: 50
   rotacao: 45
-  distancia: 10
+  distancia: 9
   distanciaMinima: 4
-  distanciaMaxima: 18
+  distanciaMaxima: 13
   passoZoom: 1.2
   suavidadeZoom: 10
   suavidade: 0.12
+  abrirVisao: 1
+  raioAbertura: 3
+  suavidadeBorda: 0.832
+  opacidadeCentral: 0.041
 --- !u!81 &1569874960
 AudioListener:
   m_ObjectHideFlags: 0
@@ -7164,6 +7179,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1569874963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1569874958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1001 &1575659643
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7724,9 +7783,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ba7d1d2d964e4c3f90f260ea42403b01, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  periodoInicial: 1
+  m_Name: 
+  m_EditorClassIdentifier: 
+  periodoInicial: 0
   dia:
     duracao: 240
     velocidade: 1

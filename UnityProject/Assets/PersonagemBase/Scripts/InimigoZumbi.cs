@@ -343,12 +343,16 @@ namespace PersonagemBase
             alvoCombate = t ? t.GetComponent<CombatePersonagem>() : null;
         }
 
+        [Min(0)] public float alcanceCheiroSangue = 9f;
+        float ultimaMarcaFarejada = -1f;
+        float proximoFarejo;
+
         void Perceber(float passo)
         {
             // procura o inimigo percebido mais perto (prefere continuar no alvo atual)
             Combatente melhor = null;
             float melhorD = float.MaxValue;
-            float alcance = Mathf.Max(distanciaVisao, ouvirCorrida, ouvirAtaque, percebePerto) + 0.5f;
+            float alcance = Mathf.Max(distanciaVisao, ouvirCorrida, ouvirAtaque, percebePerto, alcanceCheiroSangue) + 0.5f;
             foreach (var c in Combatente.Todos)
             {
                 if (!c || !Combatente.Hostis(Faccao.Zumbi, c.faccao) || !c.Vivo) continue;
@@ -356,9 +360,10 @@ namespace PersonagemBase
                 delta.y = 0f;
                 float d = delta.magnitude;
                 if (d > alcance) continue;
-                bool ve = d <= distanciaVisao && Vector3.Angle(transform.forward, delta) <= anguloVisao * 0.5f && LinhaLivre(c.transform);
+                float visibilidade = c.Visibilidade;
+                bool ve = d <= distanciaVisao * visibilidade && Vector3.Angle(transform.forward, delta) <= anguloVisao * 0.5f && LinhaLivre(c.transform);
                 bool ouve = (c.Correndo && d <= ouvirCorrida) || (c.Atacando && d <= ouvirAtaque);
-                if (!(ve || ouve || d <= percebePerto)) continue;
+                if (!(ve || ouve || d <= percebePerto * visibilidade || (d < alcanceCheiroSangue && Respingos.EstaSujo(c)))) continue;
                 if (c.transform == alvo) d *= 0.7f;
                 if (d < melhorD) { melhorD = d; melhor = c; }
             }
@@ -369,6 +374,12 @@ namespace PersonagemBase
                 Alertar(alvo.position, true);
                 tempoSemPerceber = 0f;
                 return;
+            }
+            if (estado == EstadoIA.Vagando && Time.time >= proximoFarejo && alcanceCheiroSangue > 0)
+            {
+                proximoFarejo = Time.time + 1;
+                if (Respingos.Farejar(transform.position,alcanceCheiroSangue,ref ultimaMarcaFarejada,out var pista))
+                    Investigar(pista);
             }
             if (!alvo || AlvoMorto())
             {
@@ -676,7 +687,12 @@ namespace PersonagemBase
             if (Vector3.Dot(delta.normalized, transform.forward) < 0.3f) return;           // so na frente
             if (alvoCombate) alvoCombate.LevarDano(true);
             var recebe = alvo.GetComponent<IRecebeGolpe>();
-            if (recebe != null && dano > 0) Respingos.Impacto(recebe, transform.position, dano);
+            if (recebe != null && dano > 0)
+            {
+                var mao = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                var col = alvo.GetComponent<Collider>();
+                Respingos.Impacto(recebe, transform.position, dano, mao && col ? col.ClosestPoint(mao.position) : (Vector3?)null);
+            }
             recebe?.ReceberGolpe(dano, transform.position, true);
             Debug.Log($"[InimigoZumbi] acertou {alvo.name} (-{dano})");
         }

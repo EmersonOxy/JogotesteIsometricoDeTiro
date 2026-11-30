@@ -368,6 +368,7 @@ namespace PersonagemBase.EditorTools
             if (luz) luz.transform.rotation = Quaternion.Euler(50f, 150f, 0f);
             ConsumiveisSetup.Integrar(cena);
             PassosDuranteAcao.Configurar();
+            AgachadoSetup.Configurar();
             EditorSceneManager.SaveScene(cena, CenaPath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(CenaPath, true) };
             Log("Cena criada: " + CenaPath + " (botao esquerdo = andar, duplo/Shift = correr, direito = atacar, scroll = zoom)");
@@ -397,7 +398,7 @@ namespace PersonagemBase.EditorTools
 
         // ------------------------------------------------------------------ animacoes
 
-        static Dictionary<string, AnimationClip> ImportarClips(string path, string[] nomes, Avatar avatar)
+        internal static Dictionary<string, AnimationClip> ImportarClips(string path, string[] nomes, Avatar avatar)
         {
             var resultado = new Dictionary<string, AnimationClip>();
             var imp = (ModelImporter)AssetImporter.GetAtPath(path);

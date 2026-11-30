@@ -52,6 +52,16 @@ namespace PersonagemBase
         }
 
         /// <summary>Correndo (faz barulho: quem estiver perto ouve, mesmo pelas costas).</summary>
+        public float Visibilidade
+        {
+            get
+            {
+                Ler();
+                if (controle && controle.Agachado) return controle.visibilidadeAgachado;
+                return bandido && bandido.Agachado ? .55f : 1f;
+            }
+        }
+
         public bool Correndo
         {
             get

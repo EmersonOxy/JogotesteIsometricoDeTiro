@@ -437,6 +437,6 @@ Depois copie `Export/PersonagemBase.fbx` para `UnityProject/Assets/PersonagemBas
 
 ## Garrafa, barra de cereal e inventário
 
-Na cena `Demo_PersonagemBase`, a garrafa e a barra de cereal ficam no chão perto da posição inicial. Clique no item ou pressione **E** por perto para coletar. Pressione **B** para beber ou **C** para comer. Uma unidade é gasta ao terminar a animação.
+Na cena `Demo_PersonagemBase`, a garrafa e a barra de cereal ficam no chão perto da posição inicial. Clique no item ou pressione **E** por perto para coletar. Pressione **B** para beber ou **Z** para comer. **C** alterna a postura agachada. Segure **Ctrl** para agachar temporariamente. Uma unidade é gasta ao terminar a animação.
 
 O inventário aparece à direita, de **1** no topo a **8** embaixo. Os slots 1–4 correspondem a rifle, pistola, espada e kit médico. Os slots 5–8 aceitam qualquer arma ou consumível disponível. Inicialmente, 5 usa água, 6 usa a barra e 7–8 estão livres. **Ctrl + 5, 6, 7 ou 8** alterna o item associado àquele slot, incluindo a opção de deixá-lo vazio. Pressione apenas o número para equipar a arma ou consumir o item.

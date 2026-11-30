@@ -34,6 +34,7 @@ namespace PersonagemBase
         }
         public void Marcar(Vector3 ponto,float raio)
         {
+            Sujo = true;
             Transform osso=transform;
             float melhor=float.MaxValue;
             if(anim && anim.isHuman)
@@ -49,12 +50,42 @@ namespace PersonagemBase
             manchas[indice].w=raio;
             indice=(indice+1)%ossos.Length;
         }
+        Transform ferida;
+        Vector3 feridaLocal;
+        int gotasRestantes;
+        float proximaGota, tamanhoGota;
+        public bool Sujo { get; private set; }
+
+        public void Zerar()
+        {
+            System.Array.Clear(ossos,0,ossos.Length);
+            System.Array.Clear(manchas,0,manchas.Length);
+            gotasRestantes = 0;
+            Sujo = false;
+        }
+
+        public void Sangrar(Vector3 ponto,float intensidade)
+        {
+            int recente = (indice + ossos.Length - 1) % ossos.Length;
+            ferida = ossos[recente];
+            feridaLocal = ferida.InverseTransformPoint(ponto);
+            gotasRestantes = 4 + Mathf.RoundToInt(8 * intensidade);
+            tamanhoGota = Mathf.Lerp(.16f,.36f,intensidade);
+            proximaGota = Time.time;
+        }
+
         void LateUpdate()
         {
             for(int i=0;i<ossos.Length;i++) if(ossos[i])
             {
                 Vector3 p=ossos[i].TransformPoint(locais[i]);
                 manchas[i]=new Vector4(p.x,p.y,p.z,manchas[i].w);
+            }
+            if (ferida && gotasRestantes > 0 && Time.time >= proximaGota)
+            {
+                Respingos.Pingar(transform,ferida.TransformPoint(feridaLocal),tamanhoGota);
+                proximaGota = Time.time + .32f;
+                gotasRestantes--;
             }
             bloco.SetVectorArray("_Manchas",manchas);
             foreach(var r in peles) r.SetPropertyBlock(bloco);

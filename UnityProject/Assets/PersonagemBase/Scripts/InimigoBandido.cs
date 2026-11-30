@@ -131,6 +131,9 @@ namespace PersonagemBase
         public int Vida => vida;
         public EstadoIA Estado => estado;
         public Combatente Alvo => alvo;
+        public bool podeAgachar = true;
+        public bool Agachado { get; private set; }
+        int camadaAgachado, camadaBracos;
         public bool Correndo => velocidadeAtual > velocidadeAndar + 0.1f;
         public float VelocidadeAtual => velocidadeAtual;
         /// <summary>Correndo para longe do inimigo (pistola/rifle).</summary>
@@ -151,6 +154,8 @@ namespace PersonagemBase
         void Awake()
         {
             animator = GetComponent<Animator>();
+            camadaAgachado = animator.GetLayerIndex("Agachado");
+            camadaBracos = animator.GetLayerIndex("BracosAgachados");
             controlador = GetComponent<CharacterController>();
             combate = GetComponent<CombatePersonagem>();
             armas = GetComponents<ArmaDeFogo>();
@@ -206,6 +211,13 @@ namespace PersonagemBase
                 }
             }
             if (arma && (arma.Mirando || arma.Atirando)) alvoVel = 0f;
+            Agachado = podeAgachar && camadaAgachado >= 0 && !ocupado && tempoCaido < 0 && !combate.ParadoPorDano &&
+                (estado == EstadoIA.Investigando || (arma && arma.Mirando));
+            if (Agachado) alvoVel = Mathf.Min(alvoVel, .72f);
+            if (camadaAgachado >= 0)
+                animator.SetLayerWeight(camadaAgachado, Mathf.MoveTowards(animator.GetLayerWeight(camadaAgachado), Agachado ? 1 : 0, dt * 6));
+            if (camadaBracos >= 0)
+                animator.SetLayerWeight(camadaBracos, Agachado && combate.ArmaAtual == CombatePersonagem.Arma.Nenhuma ? 1 : 0);
             if (combate.ParadoPorDano) alvoVel = 0f;
             if (tempoLento > 0f) { tempoLento -= dt; alvoVel *= fatorLento; }
             if (tempoCaido >= 0f)
@@ -244,9 +256,10 @@ namespace PersonagemBase
                 delta.y = 0f;
                 float d = delta.magnitude;
                 if (d > alcance) continue;
-                bool ve = d <= distanciaVisao && Vector3.Angle(transform.forward, delta) <= anguloVisao * 0.5f && LinhaLivre(c.transform);
+                float visibilidade = c.Visibilidade;
+                bool ve = d <= distanciaVisao * visibilidade && Vector3.Angle(transform.forward, delta) <= anguloVisao * 0.5f && LinhaLivre(c.transform);
                 bool ouve = (c.Correndo && d <= ouvirCorrida) || (c.Atacando && d <= ouvirAtaque);
-                if (!(ve || ouve || d <= percebePerto)) continue;
+                if (!(ve || ouve || d <= percebePerto * visibilidade)) continue;
                 if (c == alvo) d *= 0.7f;
                 if (c.faccao == Faccao.Jogador) d *= 0.85f;           // um pouco mais interessado no jogador
                 if (d < melhorD) { melhorD = d; melhor = c; }
@@ -372,7 +385,7 @@ namespace PersonagemBase
                     bool pronto = !arma.Recarregando && !(rifle && rifle.ManobrandoFerrolho);
                     if (virado && pronto && tempoMirando >= tempoMirar && esperaTiro <= 0f)
                     {
-                        float erro = (rifle ? erroMiraRifle : erroMira) * dist / 10f;
+                        float erro = (rifle ? erroMiraRifle : erroMira) * dist / 10f * (Agachado ? .65f : 1f);
                         var ponto = alvo.transform.position + Vector3.up * 1.1f + Random.insideUnitSphere * erro;
                         if (arma.Atirar(ponto))
                         {
@@ -557,6 +570,9 @@ namespace PersonagemBase
         public void Morrer()
         {
             if (morto) return;
+            Agachado = false;
+            if (camadaAgachado >= 0) animator.SetLayerWeight(camadaAgachado, 0);
+            if (camadaBracos >= 0) animator.SetLayerWeight(camadaBracos, 0);
             morto = true;
             tempoMorto = 0f;
             var arma = ArmaAtiva();

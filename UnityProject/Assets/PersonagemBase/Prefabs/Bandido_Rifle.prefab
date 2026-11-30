@@ -732,6 +732,7 @@ MonoBehaviour:
   - prefab: {fileID: 9201935855519991183, guid: 98a51ef3a3c7f9d4d915986de162be33, type: 3}
     chance: 0.15
   atrasoDrop: 1.6
+  podeAgachar: 1
 --- !u!114 &5072283407345319597
 MonoBehaviour:
   m_ObjectHideFlags: 0
