@@ -1,0 +1,224 @@
+CONSTANTINA — CADERNO DE IDEIAS, LORE E DIREÇÃO CRIATIVA
+Registro de 30/11/2026 | Documento vivo | Português brasileiro
+
+LEITURA PARA O CLAUDE E OUTROS AGENTES DE DESENVOLVIMENTO
+Este arquivo registra as conversas entre o criador e o ChatGPT sobre a evolução do projeto JogotesteIsometricoDeTiro para CONSTANTINA. Não é um GDD definitivo, cronograma, especificação fechada ou autorização para implementar tudo de uma vez. Leia o código e o LEIA-ME.md antes de alterar sistemas. Preserve o que já funciona. Diferencie decisões do criador, possibilidades discutidas e hipóteses narrativas. Não transforme sugestões em cânone sem aprovação. Não substitua assets existentes ou mude a arquitetura inteira sem necessidade. O objetivo é manter o desenvolvimento divertido, experimental e incremental.
+
+================================================================
+1. IDENTIDADE E FILOSOFIA
+================================================================
+DECISÕES / INTENÇÕES DO CRIADOR:
+- Título: CONSTANTINA, sem subtítulo obrigatório. Nome da cidade gaúcha e associação sonora intencional com Constantine, personagem da DC associado ao inferno e ao sobrenatural, particularmente no filme.
+- Terror rural brasileiro, ambientado no interior de Constantina, Rio Grande do Sul, na década de 1970.
+- Inspiração forte no filme argentino O Mal que nos Habita (Cuando acecha la maldad), com brutalidade, repulsa, horror corporal, possessão e transformação de coisas familiares em algo monstruoso. Também referências a Silent Hill, Resident Evil, Darkwood (campo de visão) e The Last of Us (estrutura narrativa, exploração, direção cinematográfica).
+- Buscar identidade própria, não copiar histórias, personagens, assets ou monstros dessas obras. O contexto gaúcho, a geografia, a linguagem e a lógica da contaminação são diferenciais.
+- Campanha com história, relativamente linear, mas com liberdade de exploração em áreas delimitadas, interações opcionais, gatilhos e cutscenes.
+- O criador quer continuar adicionando coisas que acha interessantes e observar no que o jogo se transforma. Projetos excessivamente planejados antes acabavam não sendo concluídos. Aqui a prioridade é experimentar e se divertir. Não impor escopo, quantidade de capítulos ou prazo.
+- O Workday original é outro projeto; não misturar seus sistemas ou objetivos com Constantina.
+
+================================================================
+2. AMBIENTAÇÃO E PREMISSA
+================================================================
+VERSÃO NARRATIVA MAIS RECENTE DO CRIADOR (prioritária):
+Durante muito tempo a região passou por alterações do clima, com épocas de seca, chuva, frio intenso e calor úmido. Em um lugar distante as coisas começaram a acontecer de forma diferente. Constantina é uma cidade pequena, e seu interior é ainda menor, com pouca população e isolamento. Precisavam de ajuda.
+
+Um rapaz novato é enviado à região para anotar o que está acontecendo e retornar ao escritório regional do órgão ambiental, para que a situação possa ser entendida e solucionada. Ele acredita estar realizando uma investigação de campo comum. Não sabe que foi atraído por algo que tem interesse pessoal nele.
+
+NOTA HISTÓRICA / PENDÊNCIA:
+O criador originalmente chamou o órgão de IBAMA, mas este só foi criado em 1989. Para manter os anos 70, considerar IBDF (criado em 1967) ou SEMA (criada em 1973); verificar atribuições, uniforme, estrutura regional e plausibilidade do cargo antes de fechar o roteiro. Constantina tornou-se município em 1959, portanto não tratar literalmente a cidade como inexistente no mapa nos anos 70: a comunidade rural afastada pode ser desconhecida de pessoas de fora. 1977 foi sugerido, não decidido. A denúncia inicial de maus-tratos aos animais e a notícia de seca prolongada são ideias da primeira versão, compatíveis com a atual investigação se o criador desejar. Não fixar nome, idade exata, sobrenome ou passado do protagonista ainda.
+
+================================================================
+3. ABERTURA E PRIMEIROS ACONTECIMENTOS
+================================================================
+A seguinte sequência preserva o roteiro contado pelo criador:
+1. O protagonista chega dirigindo seu carro pelas estradas de terra, levantando poeira. Na versão inicial, uma cutscene o mostra ouvindo o rádio: faz semanas que não chove e o calor está prejudicando as plantações. A princípio não sabemos quem ele é nem o que foi fazer.
+2. Na entrada da cidade, vê o letreiro com a frase exata: "Bem vindos à Constantina e sintam-se à vontade para ficar!"
+3. Encontra um senhor sentado à beira da estrada, ofegante. Pergunta como estão as coisas. O velho não responde, apenas olha para o chão e continua respirando pesadamente. O vento corre. Silêncio, diferente da cidade grande.
+4. Continua dirigindo, orientado pelo mapa de papel. Chega a uma encruzilhada com uma cruz de madeira entre duas estradas. Escolhe a direita e segue rumo ao horizonte.
+5. Encontra uma casa com um casal de idosos conversando na frente. Cumprimenta-os e pergunta onde fica a casa do senhor Amilton, que solicitou a ajuda. Eles dizem não conhecer o homem e aconselham seguir em frente: se alguém o chamou, logo o encontrará.
+6. Na última casa da rua principal, ao lado de uma pequena estrada de chão, o carro falha (talvez falta de água; causa ainda indefinida). Ele desce, tenta chamar o dono da casa, mas a janela antes aberta fecha de repente. Decide prosseguir a pé pela estrada lateral.
+7. Um animal pequeno, idealmente um gambá brasileiro, corre em sua direção tentando morder sua perna. O rapaz o neutraliza e percebe tumores, falhas de pelo, olho vermelho e espuma na boca. Supõe que seja raiva, verifica se sofreu arranhões ou mordidas e segue.
+8. Um jovem aparece vindo na direção contrária, cabisbaixo e cambaleante. O protagonista pergunta se está bem. Ele diz que trabalhou demais e está indo para casa ter a paz eterna, sorrindo. O protagonista interpreta como piada e pergunta pelo senhor Amilton. O jovem também o manda seguir em frente, dizendo que logo o encontrará.
+
+INTENÇÃO DE TOM:
+O começo deve parecer uma investigação rural normal, quase nostálgica, não um cenário de terror evidente. O silêncio, a respiração, os comportamentos estranhos e a ausência de animais causam desconforto antes das revelações. Todos parecem direcioná-lo ao mesmo lugar. Essa repetição ganha significado depois do plot twist. O letreiro deve adquirir um sentido ameaçador retrospectivamente.
+
+IDEIAS OPCIONAIS DISCUTIDAS:
+Rádio com interferências, porteiras abertas e cercados vazios, mesa posta com comida abandonada, pegadas que entram na plantação mas não saem, telefone fixo tocando em casa vazia, animal observando por tempo demais, espantalhos que mudam de lugar. Na década de 1970, usar mapas de papel, rádio e telefone fixo; nada de celulares, GPS ou internet. A cena de telefonema da primeira versão precisa ser adaptada à época, caso permaneça.
+
+================================================================
+4. PROGRESSÃO DO HORROR E REVELAÇÃO
+================================================================
+A cidade está completamente contaminada, mas o interior é ainda mais devastado. Quanto mais fundo o protagonista entra, mais nota a alteração das cores da vegetação, plantações estranhamente perfeitas apesar da seca, rios com água escura e silêncio. Criaturas surgem aos poucos, algumas agressivas, outras pacíficas ou neutras.
+
+Na ideia inicial, o protagonista chega a uma igreja e encontra uma pessoa rezando. Ela afirma que ele não deveria ter vindo, mas se veio, há algo esperando por ele. Depois disso o tempo fecha, aparece neblina e, mais adiante, chove sangue. As plantações estão saudáveis porque se alimentam de sangue. Quem consome a produção contaminada também é afetado. Os animais apresentam alterações relacionadas ao mesmo fenômeno. Preservar essa ideia como possibilidade forte, sem impor capítulo ou momento exato.
+
+Sugestão de diálogo (não canônico):
+— O senhor sabe onde estão os moradores?
+— Estão esperando.
+— Esperando o quê?
+— A chuva.
+— Disseram no rádio que não chove há semanas.
+— Eu sei. Estamos rezando para que continue assim.
+
+A ENTIDADE E O PLOT (versão mais recente do criador):
+Existe um ser demoníaco, aparentemente um tumor orgânico ligado à terra, escondido em um local ainda indefinido (celeiro, galpão, casa ou outra construção). Ele fala com o protagonista através do ar ou por telepatia; não é possível saber exatamente como. Escolheu o lugar por ser perfeito para o que precisava, mas ainda não teve tempo suficiente para se erguer e revelar sua verdadeira forma. Precisa de sangue legítimo, pertencente àquele lugar. Todos os que possuíam esse sangue se foram, restando apenas uma família com essa ligação. De todos que conseguiu atrair, somente o protagonista foi até lá. Tudo foi planejado para que ele fizesse parte da metamorfose.
+
+OBJETIVO FINAL MAIS RECENTE:
+O protagonista precisa fugir de tudo e de todos, deixar a cidade para trás e conseguir ajuda para exterminar o tumor maligno e impedir que a região seja tomada. Essa versão prevalece sobre a ideia anterior de matar a entidade imediatamente em um confronto final. O protagonista é um agente novato, não um soldado ou caçador de demônios experiente. Não decidir ainda se consegue escapar, se a entidade será destruída ou se haverá continuação.
+
+MISTÉRIOS EM ABERTO (não preencher automaticamente):
+- O que torna o sangue da família legítimo? Qual a origem da ligação com Constantina?
+- Quem é Amilton? Existe de verdade? É vítima, parente, identidade usada pela entidade ou outra coisa?
+- Como a entidade chegou ao local? Há quanto tempo existe? O que significa sua forma verdadeira?
+- Por que alguns moradores parecem normais e outros não? Até onde vai a influência mental?
+- Como o protagonista foi selecionado e o chamado chegou ao escritório?
+- Qual a cronologia da contaminação e a situação das autoridades?
+
+Hipóteses discutidas: antepassados descobriram ou aprisionaram a entidade; família abandonou a região e ocultou o passado; fotografias antigas, cartas, lápides e registros de propriedades revelam aos poucos um sobrenome familiar. Outra hipótese: agricultores descobriram a massa e interpretaram o crescimento da lavoura como milagre, passando a alimentá-la. Nenhuma é cânone. Amilton poderia estar morto, nunca ter existido ou ser um parente. Não revelar tudo por um monólogo expositivo se for possível distribuir pistas ambientais.
+
+================================================================
+5. DIREÇÃO ARTÍSTICA, SOM E ATMOSFERA
+================================================================
+- Modelos low poly de proporções realistas; formas simples, superfícies e materiais desgastados, cores naturais, iluminação sofisticada, sem necessidade de realismo fotográfico.
+- Identidade do interior gaúcho dos anos 70: casas de madeira e alvenaria, telhas, varandas, galpões, cercas, porteiras, capelas, cruzes, terços, móveis antigos, rádio, fotografias, estradas de terra, relevo, lavouras, araucárias e vegetação compatível com o local.
+- Verificar cultura, arquitetura, veículos, ferramentas, roupas e linguagem de época. Fusca e verão de 1977 foram referências sugeridas, não escolhas definitivas.
+- Contraste: chegada com sol e calor, cigarras, poeira e plantações bonitas; estranheza gradual; céu nublado e névoa; chuva de sangue e corrupção orgânica; fuga por lugares antes familiares, agora alterados.
+- Não cobrir tudo de sangue o tempo inteiro. Horror deve alternar normalidade, inquietação e violência.
+- Brutalidade e nojo são desejos explícitos: referência a O Mal que nos Habita. Tumores assimétricos, movimentos estranhos, secreções, pele irregular, contaminação de objetos, vegetação que parece respirar, estruturas orgânicas, vômitos/espasmos, manchas, lama, ferimentos, transformação e desmembramento são ideias.
+- Som como elemento central: vento, insetos, respiração, madeira rangendo, passos na vegetação, asas, ruídos orgânicos, silêncio repentino, preces distantes. Som fora da visão ajuda a criar medo.
+- Possível tela inicial: estrada de terra vazia, cruz, plantação balançando, título CONSTANTINA; sem música épica, apenas ambiente. Não é design aprovado.
+
+================================================================
+6. CRIATURAS E MUTAÇÕES
+================================================================
+CRIATURAS PROPOSTAS PELO CRIADOR:
+- Gambá brasileiro deformado: pequeno, tumores, falta de pelos, olhos vermelhos, espuma, agressivo; primeiro encontro.
+- Humanos e animais com olhos vermelhos e boca espumando.
+- Pessoas com pernas ou metade do corpo presas no chão; tentam puxar o protagonista para um abraço mortal.
+- Lesmas gigantes que deixam gosma mortal para trás.
+- Cachorros infectados que cercam o protagonista.
+- Cobra com braços humanos ao longo das laterais do corpo.
+- Espantalhos vivos.
+- Enxames de corvos dos quais o protagonista precisa se esconder.
+- Tumor demoníaco conectado à terra.
+- Existência de criaturas hostis, neutras e pacíficas. Nem tudo deve atacar automaticamente.
+- Manter possibilidade de zumbis existentes e bandidos, adaptando-os ao universo.
+
+SUGESTÕES NÃO DEFINITIVAS:
+A entidade não apenas mata, mas reorganiza matéria viva, misturando organismos e terra conforme suas necessidades. Isso dá unidade visual às mutações sem exigir explicação biológica real.
+Estágios possíveis: contaminado ainda consciente; infectado semelhante aos zumbis atuais; deformado com mudanças anatômicas; assimilado integrado à entidade. Não tratar todos como sequência obrigatória.
+Comportamentos especiais: espantalho que se move fora da visão; criatura sensível ao som; imitador que chama por ajuda; gado contaminado territorial; ninho imóvel. Nomes provisórios como Raivoso, Enraizados, Rastejantes, Ouvinte, Imitador e Ninho não foram aprovados.
+Moradores ainda capazes de falar, realizar tarefas e parecer normais tornam a contaminação mais inquietante. Usar comportamentos distintos, não apenas mais vida e dano.
+
+IMPLEMENTAÇÃO ARTÍSTICA:
+Aproveitar corpo humano modular, materiais, blend shapes, módulos substituíveis e animações de postura. Criaturas animais e anatomias muito diferentes precisam de rig próprio, mas podem reutilizar sistemas genéricos de vida, percepção e facções. Não forçar o rig Humanoid em criaturas não humanas.
+
+================================================================
+7. FACÇÕES, IA E SOBREVIVÊNCIA
+================================================================
+O criador gosta da ideia de manter bandidos e ampliar o sistema de facções. Hoje há Jogador, Zumbi, Bandido e hostilidade entre grupos diferentes em Combatente.cs.
+Ideias de grupos narrativos: moradores saudáveis/sobreviventes; saqueadores; caçadores ou milícia rural; devotos da colheita; autoridades; contaminados; assimilados; fauna contaminada. Todos são candidatos, não lista oficial.
+Evoluir a hostilidade binária para relações configuráveis (aliado, neutro, hostil), possivelmente condicionadas por história e comportamento. Não exigir reputação, economia complexa ou mundo aberto.
+Encontros ambientais: ouvir disparos, encontrar humanos combatendo criaturas e escolher ajudar, evitar ou observar. Facções possuem motivações próprias. Evitar que todos os NPCs sejam inimigos.
+Reaproveitar percepção visual/auditiva, memória, perseguição, comunicação, cerco, fuga e distância de combate já presentes, generalizando quando necessário.
+Recursos atuais: armas, munição, coleta, consumíveis, cura, caixas quebráveis, inventário/atalhos, moedas. Decidir depois quais fazem sentido no terror de 1970; não presumir que moedas de RPG ou drops permanecerão. Dar espaço para evasão e investigação, não apenas combate.
+
+================================================================
+8. CÂMERAS E CAMPO DE VISÃO
+================================================================
+O criador testou três perspectivas e gostou das três:
+1. Terceira pessoa elevada, quase sobre o ombro: a que mais agradou no teste mais recente; precisa ajustar controle pelo mouse.
+2. Top-down total.
+3. Isométrica original.
+Embora inicialmente tenha dito que manteria isometria, a experiência posterior reabriu a decisão. Nenhuma perspectiva foi eliminada. Considera manter top-down e isométrica com cone de visão no estilo Darkwood, ou terceira pessoa elevada, ou sistema híbrido. Preservar as opções durante prototipagem.
+Possibilidades: câmera orbital, WASD relativo à câmera, mouse para rotação, mira alinhada ao enquadramento, zoom suave, colisão de câmera, inclinação/distância ajustáveis, deslocamento lateral para ombro.
+Campo de visão: cone direcional, pequena visão periférica próxima, penumbra e área fora da visão. Ocultar criaturas fora do campo visual sem necessariamente ocultar toda a geometria. Paredes, árvores e plantações devem ocluir. Clima, neblina, escuridão e fontes de luz podem modular distância e clareza. Evitar visão tão limitada que torne combate injusto. Visibilidade da câmera não equivale à visão do personagem.
+A luz pode ser mecânica (lanterna, lampião, vela, farol, relâmpagos). Sons podem indicar ameaças invisíveis.
+Direção cinematográfica dinâmica desejada pelo criador: zoom em inimigos distantes, elevar câmera e mirar uma colina, fechar sobre o ombro, abrir quando corre, tremores em momentos específicos. A câmera é instrumento de narrativa.
+Perfis sugeridos: exploração, corrida, mira, foco distante, revelação de paisagem, diálogo, investigação, tensão, impacto, terremoto, perseguição e cutscene. Configurar posição, rotação, FOV, distância, duração, blend, ruído e prioridades. Separar zoom óptico/FOV de movimento da câmera. Retornar ao estado anterior suavemente. Evitar conflito entre estados e preservar controle do usuário quando apropriado.
+
+================================================================
+9. DIÁLOGOS, CUTSCENES E GATILHOS
+================================================================
+O criador quer dois extremos e transições entre eles: conversas durante as quais o jogador ainda pode agir, e conversas em que para, a câmera dá zoom e o diálogo acontece naquele momento.
+Modalidades propostas:
+- Em movimento: áudio/legendas, jogador livre para caminhar e explorar.
+- Contextual: personagem vira para interlocutor, câmera aproxima, controle parcialmente limitado ou conversa cancelável.
+- Cinematográfico: bloqueio temporário de movimento e ações, alternância de enquadramentos, gestos e expressões.
+- Cutscene: direção completa de câmera, atores, som, iluminação e ações.
+Permitir que diálogo em movimento vire cinematográfico e depois devolva controle, sem corte obrigatório.
+Arquitetura sugerida, não implementada: DiretorNarrativo (estado e progressão); DiretorCamera (perfis, prioridades, transições); SistemaDialogo (falantes, linhas, legendas, áudio, duração); ControleJogador (permissões independentes de mover, mirar, atacar, interagir); DiretorCena (animações, posicionamento e ações dos NPCs).
+Considerar Cinemachine e Timeline na Unity, após conferir versões e pacotes existentes. Não obrigar migração se a câmera atual já resolve parte do problema.
+Eventos configuráveis no Inspector: entrar/sair de área, interagir, fim de fala, condição de história, derrota de inimigo ou sinal externo. Definir alvo de câmera, duração, blend, permissões, execução única/repetível, ações de NPC, próximo evento. Considerar cancelamento, retorno seguro de controle e persistência de eventos concluídos.
+Prioridade exemplificativa: cutscene > diálogo cinematográfico > foco narrativo > mira > corrida > exploração. Tremores podem ser efeitos sobrepostos.
+Exemplos: chegada lateral do carro; foco no velho ofegante; câmera vira para janela que fecha; tremor do carro falhando; primeiro gambá; zoom no espantalho distante; subir para enxame/colina; revelar igreja; olhar para céu durante chuva de sangue; pulsação/distorsão no tumor; abrir câmera durante fuga.
+Começar com teste de um NPC, diálogo em movimento e transição para conversa parada; dublagem não é necessária no protótipo.
+Não tornar toda fala uma cutscene obrigatória; deixar o jogador descobrir parte do mundo por conta própria.
+
+================================================================
+10. MAPA REAL, CAMPANHA LINEAR E CONSTRUÇÕES
+================================================================
+O criador viveu durante anos na região de Constantina e quer aproveitar suas lembranças, usando a geografia real como inspiração para um mapa adaptado. A intenção é parecer aquele lugar, não necessariamente copiar tudo em escala 1:1.
+Usar referências geográficas modernas com cuidado: não retratam automaticamente os anos 70. Pesquisar fotos antigas e relatos, adaptar construções e estradas. Não representar moradores reais como personagens malignos nem presumir fatos reais da história fictícia.
+Ferramentas discutidas: Google Maps/Street View para consulta permitida; OpenStreetMap para geodados e traçados; TOPODATA/INPE para elevação; QGIS para processamento; heightmap e Unity Terrain; Blender para modelagem. Conferir licenças atuais, atribuição e restrições de uso. Não extrair imagens ou reconstruir assets de dados Google em violação dos termos. Para geração de geometria priorizar dados abertos adequadamente licenciados.
+Comprimir distâncias pouco interessantes e preservar pontos marcantes, curvas e relevo. Exemplo meramente ilustrativo: 3 km reais poderiam virar 300 m jogáveis; escala não decidida.
+Estrutura TLOU: sequência de áreas semiabertas, não mundo aberto obrigatório. Entrada da cidade -> comunidade rural -> fazendas -> igreja -> propriedade isolada, como exemplo, não ordem definitiva. Exploração opcional de casas, pistas, recursos e NPCs; progresso principal por eventos e ações. Considerar carregamento por setores/cenas aditivas, checkpoints e transições naturais conforme necessidade; ainda não aprovado.
+Reutilizar lugares durante a fuga em estados diferentes, se fizer sentido: letreiro, cruz, casa dos idosos, carro, igreja e estrada conhecidos tornam-se ameaçadores.
+Construções: Blender para fabricar, Unity para montar. Modularizar paredes, pisos, portas, janelas, telhados, vigas, cercas, móveis e objetos. Também é válido criar uma casa inteira no Blender com malhas separadas e exportar para prefab.
+O criador testou transparência de construção na Unity e gostou muito do resultado. Separar renderização e colisão: ocultar parede entre câmera e personagem, telhado ao entrar, manter colisões e oclusão do campo visual; portas interativas e janelas independentes. Não apagar toda a casa se apenas uma parede atrapalha.
+Primeiro cenário sugerido: casa rural pequena e galpão, testar interiores, iluminação, transparência, câmeras, exploração, diálogo e combate. Não criar biblioteca gigantesca antes de testar.
+
+================================================================
+11. ROUPAS, CABELOS E ROSTOS
+================================================================
+O personagem ainda precisa receber variedade de roupas, cabelos e rostos. O criador modelaria no Blender e o Claude integraria na Unity.
+Corpo atual: esqueleto Humanoid, partes modulares, sockets, blend shapes Musculoso/Pesado/Magro, cor de pele e olhos. PersonagemModular.cs já tem EquiparRoupa, AnexarNoSocket, Desequipar e DefinirVisivel.
+Roupas: modelar sobre o corpo, usar mesmo esqueleto, nomes de ossos, bind pose e escala; transferir e revisar pesos; importar como SkinnedMeshRenderer; religar ao rig existente; ocultar pele coberta para evitar clipping. Roupas que acompanham blend shapes precisam das mesmas formas compatíveis. Testar em animações extremas.
+Cabelos curtos, barba, chapéus e acessórios rígidos podem seguir cabeça/socket; cabelos longos podem usar ossos próprios/física quando necessário. Variar cores por material.
+Rostos: texturas para detalhes, blend shapes para geometria, cabeças alternativas compatíveis com rig. Expressões, piscar e lip sync são possibilidades futuras, não existentes confirmadas.
+Sistema AparenciaPersonagem sugerido: selecionar rosto, cabelo, barba, roupa superior, calça, sapatos, acessórios, cor e corpo no Inspector; criar presets para NPCs; randomização opcional com compatibilidade entre peças.
+Primeiro conjunto sugerido: protagonista com uniforme ambiental historicamente plausível, camisa/calça, botas, cabelo curto e rosto próprio. Verificar órgão e época antes de fixar uniforme.
+Aparência de contaminados pode evoluir por materiais, olhos, postura, módulos deformados e roupas sujas. Planejar compatibilidade com desmembramento antes de produzir grande quantidade de roupas.
+
+================================================================
+12. DESMEMBRAMENTO E BASE TÉCNICA EXISTENTE
+================================================================
+O criador já considerava desmembrar inimigos. A leitura de código em 30/11 confirmou viabilidade arquitetural, não implementação concluída.
+PersonagemModular.cs: enum de dez categorias (cabeça, torso, quadril, braços, antebraços, mãos, coxas, pernas, pés, olhos). As categorias bilaterais estão agrupadas atualmente; DefinirVisivel aplica visibilidade por categoria. É preciso verificar as malhas reais e separar lado esquerdo/direito quando necessário.
+ZonaTiro.cs: ray tests contra ossos animados Humanoid (esfera/cápsulas aproximadas), não só cápsula de personagem. Resultado hoje retorna Cabeca, Tronco, Pernas; braços classificados como Tronco. Pode expandir para segmentos individuais e ignorar partes ausentes.
+ArmaDeFogo.cs: já encaminha zona e ponto de impacto, multiplica dano e chama Respingos.Impacto e IRecebeTiro. IRecebeGolpe é interface mais genérica. Preservar compatibilidade com caixas e outros alvos.
+Respingos.cs: pool de até 256 gotas, gravidade, colisões, manchas no cenário por 35 s. SangueCorpo.cs: até oito manchas acompanhando ossos, renderizadores skinned duplicados para overlay. Ao ocultar parte, sincronizar também overlay; caso contrário podem surgir manchas flutuantes. Revisar sincronização de blend shapes e roupas.
+Abordagem proposta: preparar segmentos e versões destacáveis no Blender, não cortar a malha arbitrariamente em runtime. Manter esqueleto e animações principais. Componente separado de desmembramento e estado por membro, objetos físicos destacados, colisores e gerenciamento de duração/pool. Ajustar roupas, sockets, equipamentos e hit detection à ausência de partes.
+Comportamentos de criaturas afetadas podem incluir novas animações e mudança de locomoção/ataque. Criaturas sobrenaturais não precisam morrer pelas mesmas regras de humanos. Testar um único segmento em um zumbi antes de generalizar.
+Não assumir que animações alternativas, física de partes ou desmembramento já existem. Não alterar combate inteiro sem teste.
+
+================================================================
+13. ESTADO DO REPOSITÓRIO OBSERVADO EM 30/11/2026
+================================================================
+Repositório: https://github.com/EmersonOxy/JogotesteIsometricoDeTiro
+Branch observada: main. Projeto Unity 6 / URP, Blender, C#, Python, FBX/GLB.
+Pastas: Blender/, Export/, GIFs/, Referencia/, Scripts/, UnityProject/.
+LEIA-ME.md documenta o projeto. CREDITOS.txt contém atribuição da malha original Proportional Low Poly Man, Robin Butler, CC BY 4.0; preservar créditos.
+Na primeira leitura havia 725 arquivos (incluindo metadados), 41 scripts C#, 47 Python, 67 GIFs, 23 arquivos .blend, aproximadamente 276,7 MB de conteúdo. Estes números são um retrato, não metas nem estado necessariamente atual. Na segunda leitura foram encontrados novos scripts Respingos.cs, SangueCorpo.cs, CicloDiaNoite.cs e mudanças de combate.
+Componentes principais: ControleJogador.cs, CombatePersonagem.cs, PersonagemModular.cs, InimigoZumbi.cs, InimigoBandido.cs, Combatente.cs, VidaJogador.cs, ConsumiveisJogador.cs, CameraIsometrica.cs, NevoaDeVisao.cs, CampoGrama.cs, ZonaTiro.cs, ArmaDeFogo.cs, AtiradorPistola.cs, AtiradorRifle.cs e PersonagemBaseSetup.cs.
+Cena de demonstração: UnityProject/Assets/PersonagemBase/Cenas/Demo_PersonagemBase.unity.
+Base já inclui locomoção, idles, golpes, espada, pistola, rifle, mira, recarga, IK, coleta, cura, consumíveis, zumbis, bandidos, facções simples, spawners, grama com vento/interação e caixas quebráveis. Documentação menciona mapa de 200 x 200 m e vegetação por instancing. Criador testou três perspectivas e transparência de casa, mas nem todas as mudanças locais foram verificadas no Git.
+Não foi executada a Unity pelo ChatGPT; não há garantia de ausência de bugs. Conferir código real antes de implementar. LEIA-ME tem trechos antigos contraditórios sobre drops e spawns. Scripts grandes e caminhos absolutos de geração são pontos de atenção, não ordem para refatorar.
+
+================================================================
+14. CAMINHOS DE EXPERIMENTAÇÃO (SEM ORDEM OBRIGATÓRIA)
+================================================================
+- Ajustar câmera por mouse e experimentar perspectivas no primeiro cenário real.
+- Construir casa rural e estrada simples, testar transparência e campo de visão.
+- Produzir roupa e rosto de teste, considerando divisão corporal futura.
+- Criar primeiro gambá com rig e comportamento próprios.
+- Testar desmembramento de um inimigo e compatibilidade com manchas.
+- Testar NPC com fala e transição cinematográfica.
+- Experimentar neblina, mudança climática, som e corrupção ambiental.
+- Testar uma área semiaberta com objetivo, exploração e gatilho narrativo.
+- Evoluir relações de facções apenas conforme os encontros exigirem.
+
+O criador decide a próxima experiência. O documento serve para não perder ideias e dar contexto ao Claude, não para converter o projeto em obrigação. A história, os sistemas e a identidade podem continuar amadurecendo enquanto o jogo é desenvolvido.
+
+FIM DO REGISTRO.
