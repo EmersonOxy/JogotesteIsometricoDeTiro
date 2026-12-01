@@ -1,0 +1,132 @@
+CONSTANTINA
+CRIATURA 06 — SEM NOME (INFECTADO EM ESTÁGIO AVANÇADO)
+Registro de design narrativo e gameplay | 01/12/2026
+
+Este documento registra as decisões do criador nesta etapa de concepção.
+Não representa funcionalidades já implementadas.
+A criatura ainda não possui nome oficial.
+
+================================================================
+1. O QUE É
+================================================================
+
+Uma pessoa infectada há mais tempo que os zumbis comuns.
+A deterioração física avançou significativamente e sua identidade
+humana foi quase totalmente destruída. Algumas ainda podem chorar,
+mas, diferentemente dos gemidos e choros dos zumbis comuns, emitem
+gritos de choro muito altos e desesperados.
+
+Sua fome é muito maior. Ataca qualquer criatura não infectada.
+Sua função principal é gerar pavor, desespero e urgência.
+
+================================================================
+2. APARÊNCIA
+================================================================
+
+- Corpo dominado por fungos, larvas e gosma escura.
+- Decomposição avançada e possíveis partes corporais ausentes.
+- Olhos vazios e língua geralmente pendurada para fora, apodrecida.
+- Passos mais acelerados do que os dos zumbis comuns.
+
+================================================================
+3. COMPORTAMENTO
+================================================================
+
+3.1. Agrupamento e convivência
+
+Geralmente vive sozinha, mas pode aparecer em grupos de dois a
+cinco indivíduos da mesma criatura.
+
+Também pode coexistir com zumbis comuns, que podem estar ao seu
+redor ou espalhados pelo mesmo ambiente. A presença dos zumbis
+comuns não implica necessariamente coordenação entre os infectados.
+Um encontro pode combinar a pressão imediata desta criatura com
+a ameaça dos zumbis mais lentos.
+
+3.2. Detecção e perseguição
+
+Possui visão e audição péssimas, compensadas por um olfato ainda
+mais aguçado que o dos zumbis comuns.
+
+Consegue detectar vítimas não infectadas pelo cheiro natural,
+mesmo quando não estão sangrando. Ao detectar uma vítima, começa
+imediatamente a correr em sua direção.
+
+Segue um rastro olfativo temporário deixado pela movimentação da
+vítima. Esse rastro desaparece com o tempo, seguindo uma lógica
+semelhante à das pegadas de sangue existentes no jogo.
+
+A água ajuda a criatura a perder o rastro. Não foi estabelecido
+que a água necessariamente impeça sua passagem.
+
+Não consegue abrir portas nem quebrar obstáculos. Barreiras
+físicas podem interromper o acesso à vítima.
+
+3.3. Ataque
+
+Utiliza os braços e a boca para atacar e persegue suas vítimas.
+Seus golpes são muito violentos, exigindo reação rápida do jogador.
+
+================================================================
+4. FORÇA E PAPEL NO GAMEPLAY
+================================================================
+
+- Força geral mediana.
+- Baixa resistência a dano devido à decomposição avançada.
+- Golpes consideravelmente mais fortes que os dos zumbis comuns,
+  mas inferiores aos da terceira criatura quadrúpede.
+- Movimentação mais rápida e perseguição imediata.
+
+O desafio está na pressão e na necessidade de reagir rapidamente,
+não na quantidade de dano necessária para eliminar a criatura.
+
+A água pode oferecer uma alternativa para despistar o rastreamento,
+mas regiões aquáticas também podem conter ratos-do-banhado
+territorialistas, conforme CRIATURA_04_RATO_DO_BANHADO.txt.
+
+================================================================
+5. MECÂNICA DE RASTRO OLFATIVO
+================================================================
+
+O cheiro da vítima pode deixar um rastro que a criatura segue.
+O rastro possui duração limitada e a água ajuda a interrompê-lo.
+Não depende da presença de sangue exposto ou de hemorragia.
+
+A implementação, frequência de registro, alcance de detecção,
+duração e regras detalhadas de interrupção ainda serão definidos.
+
+================================================================
+6. IDEIA EM ABERTO — ACÚMULO DE SUJEIRA
+================================================================
+
+O criador considera acrescentar uma mecânica de acúmulo de lama
+e sangue no corpo, aproveitando a possibilidade de se lavar que
+já existe no jogo.
+
+A sujeira poderia ajudar ou prejudicar o jogador dependendo das
+circunstâncias. Possibilidades discutidas, ainda NÃO aprovadas:
+
+- Sangue acumulado poderia facilitar a detecção por criaturas
+  com olfato aguçado mesmo após estancar uma hemorragia.
+- Lama poderia mascarar parcialmente o cheiro do jogador.
+- Lavar-se poderia remover sangue, lama e seus respectivos efeitos.
+
+A existência dessa mecânica e seus efeitos permanecem em aberto.
+Não constitui requisito de implementação da sexta criatura.
+
+================================================================
+7. QUESTÕES EM ABERTO
+================================================================
+
+- Nome oficial.
+- Tempo ou condições necessárias para a deterioração avançada.
+- Valores de vida, dano e velocidade.
+- Alcance olfativo, duração dos rastros e influência exata da água.
+- Frequência e circunstâncias dos gritos de choro.
+- Animações e detalhes dos ataques.
+- Coordenação entre indivíduos e composição de encontros mistos.
+- Possível implementação da mecânica de sujeira.
+
+Nenhum valor numérico de combate foi definido como definitivo.
+Este registro é documentação de design; não autoriza alterações
+de código, assets, prefabs ou cenas.
