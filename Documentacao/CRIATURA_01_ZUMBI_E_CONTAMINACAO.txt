@@ -1,0 +1,168 @@
+CONSTANTINA
+CRIATURA 01 — ZUMBIS E MECÂNICAS DE CONTAMINAÇÃO
+Registro de design narrativo e gameplay | 01/12/2026
+
+Este documento registra as decisões do criador nesta etapa de concepção.
+Não representa uma especificação de funcionalidades já implementadas.
+"Zumbi" é apenas uma descrição da criatura, não um nome oficial.
+Em caso de divergência, as decisões deste documento prevalecem sobre as
+ideias antigas em CONSTANTINA_IDEIAS_E_LORE.txt nos assuntos aqui tratados.
+As demais criaturas serão repensadas separadamente.
+
+================================================================
+1. PRIMEIRA CRIATURA — ZUMBIS CLÁSSICOS
+================================================================
+
+1.1. O que são
+
+Pessoas que estavam em regiões mais distantes da zona de maior influência
+do mal e foram contaminadas principalmente pela água e pela comida.
+
+Estão vivas e mortas ao mesmo tempo. A natureza maligna domina seus corpos,
+que deixam de exercer suas funções biológicas normais. Tornam-se
+praticamente cascas, mantidas em atividade pela influência do mal.
+
+A consciência fica presa em uma espécie de limbo. Muitas já não sabem
+quem são ou o que fazem. Algumas, porém, mantêm a mente ativa, sem
+conseguir controlar o próprio corpo. Isso pode resultar em gemidos,
+choros e espasmos.
+
+A deterioração física não impede a movimentação. Com o tempo, os corpos
+podem apodrecer e ser ocupados por fungos, vermes e outros parasitas.
+
+1.2. Comportamento
+
+- Lentos, cambaleantes e pouco inteligentes.
+- Avançam em direção ao jogador e atacam quando chegam perto.
+- Possuem visão e audição ruins, mas olfato melhorado.
+- Rastreiam o sangue, inclusive o rastro deixado pelo jogador ferido.
+- Geralmente andam em grupos, mas também podem aparecer isolados.
+- Procuram sangue porque ele alimenta o mal, não necessariamente por
+  uma necessidade alimentar do organismo original.
+
+1.3. Força e combate
+
+- Individualmente fracos, mas capazes de resistir a disparos de armas
+  de fogo enquanto continuam avançando.
+- Um disparo na cabeça pode romper instantaneamente a ligação com o
+  mal, dependendo da arma utilizada.
+- Seus golpes arranham e podem provocar hemorragia no jogador.
+- Um jogador que sangra pode deixar um rastro que permite aos zumbis
+  localizá-lo.
+- Ferimentos provocados por essas criaturas também podem transmitir
+  a podridão ao corpo.
+
+1.4. Aparência
+
+São pessoas comuns, ainda reconhecíveis como humanas, com variações
+de ferimentos, membros ausentes e sinais de decomposição. Podem ter
+pequenos fungos ou vermes brotando do corpo.
+
+A presença de fungos e parasitas se deve ao tempo de contaminação:
+a natureza contaminada se apropria dos corpos deteriorados para
+contribuir com a propagação do mal.
+
+================================================================
+2. O MAL: ALIMENTAÇÃO E PROPAGAÇÃO
+================================================================
+
+- Qualquer sangue serve como alimento para o mal; não há distinção
+  estabelecida entre sangue humano e animal.
+- Qualquer criatura com sangue pode ser dominada.
+- As plantações contaminadas alimentam o mal de outra maneira:
+  extraindo minerais da terra.
+- A água e a comida contaminadas são meios de exposição.
+- A questão de uma ligação especial com o sangue da família do
+  protagonista permanece em aberto. Não é uma regra estabelecida.
+
+================================================================
+3. CONTAMINAÇÃO FÍSICA E DOMINAÇÃO MENTAL
+================================================================
+
+São processos distintos, embora relacionados.
+
+3.1. Podridão física
+
+Ferimentos causados por criaturas contaminadas podem transmitir
+podridão e adoecer a vítima. Isso mantém seu organismo em contato
+com o mal. A contaminação física não significa dominação imediata.
+
+A podridão pode ser tratada como um ferimento comum, por meios
+convencionais. Se não for tratada corretamente, a exposição
+persistente pode permitir a dominação.
+
+3.2. Dominação mental e corporal
+
+Para dominar a mente de uma pessoa ou animal, é necessário contato
+constante com o mal. A exposição prolongada pode levar a vítima a
+ceder à influência maligna e perder o controle do próprio corpo.
+
+Em alguns casos, a consciência permanece ativa mesmo depois que
+o corpo passa a ser controlado pelo mal.
+
+O tratamento convencional de um ferimento não trata diretamente a
+influência mental.
+
+================================================================
+4. MECÂNICAS DE SOBREVIVÊNCIA DO JOGADOR
+================================================================
+
+4.1. Sangramento e rastreamento
+
+Arranhões e outros ferimentos podem causar hemorragia. Enquanto
+sangra, o jogador deixa rastros que servem de referência olfativa
+para os zumbis. O sangramento, a podridão física e a influência
+mental são efeitos distintos e não devem ser confundidos.
+
+4.2. Lucidez / sanidade
+
+Nome de design provisório: lucidez. O repositório possui um ícone
+chamado StatusSanidade.png; a nomenclatura interna completa e o
+estado de implementação não foram verificados neste registro.
+
+A lucidez representa a resistência do protagonista à influência
+do mal.
+
+Causas de redução:
+- Permanecer em regiões contaminadas.
+- Estar em combate constante com criaturas contaminadas ou dominadas.
+
+Efeitos da redução:
+- Movimentação mais lenta.
+- Aumento da fome.
+- Aumento da sede.
+- Visão comprometida.
+
+Tratamento:
+- O protagonista precisa utilizar comprimidos que combatem a
+  influência do mal, conforme necessário.
+- A composição e origem dos comprimidos ainda não foram definidas.
+- O tratamento da podridão física e o tratamento da influência
+  mental são distintos.
+
+4.3. Lucidez igual a zero
+
+Gameplay: quando a lucidez chega a zero, o personagem começa a
+perder vida progressivamente até morrer.
+
+Lore: o protagonista está sendo consumido pelo mal até finalmente
+ceder à sua influência.
+
+Não foi definida uma mecânica de perda involuntária de controle do
+jogador ou transformação jogável.
+
+================================================================
+5. QUESTÕES EM ABERTO
+================================================================
+
+- Composição, origem e explicação dos comprimidos.
+- Possível ligação especial da família do protagonista com o mal.
+- Valores numéricos de dano, resistência, alcance olfativo, duração
+  do rastro de sangue e velocidade de perda de lucidez e vida.
+- Regras detalhadas de transmissão e tratamento da podridão.
+- Curvas e limiares dos efeitos da lucidez.
+- Design das demais criaturas.
+
+Nenhuma dessas questões deve ser assumida como resolvida.
+Este registro é documentação de design; não autoriza alterações
+de código, assets, prefabs ou cenas.
