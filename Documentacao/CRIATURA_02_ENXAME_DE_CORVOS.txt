@@ -1,0 +1,151 @@
+CONSTANTINA
+CRIATURA 02 — ENXAME DE CORVOS
+Registro de design narrativo e gameplay | 01/12/2026
+
+Este documento registra as decisões do criador nesta etapa de concepção.
+Não representa funcionalidades já implementadas.
+"Enxame de corvos" é uma descrição da criatura, não um nome oficial.
+As propostas técnicas estão separadas das decisões de design.
+
+================================================================
+1. O QUE É
+================================================================
+
+Um bando de pássaros contaminados pelo mal após consumir plantações
+contaminadas. Podem sobrevoar regiões determinadas, procurar alimento
+em áreas distantes ou permanecer pousados em determinados locais.
+
+São uma ameaça coletiva: cada pássaro é fraco individualmente, mas
+o conjunto consegue comprometer a capacidade de reação de outros
+seres vivos e agravar situações de perigo.
+
+================================================================
+2. APARÊNCIA
+================================================================
+
+- Pássaros predominantemente pretos, com olhos vermelhos.
+- Falhas na plumagem, como resultado da contaminação.
+- Podem ser vistos e ouvidos de longe.
+- Alguns permanecem pousados, enquanto outros sobrevoam a região.
+
+================================================================
+3. COMPORTAMENTO
+================================================================
+
+3.1. Patrulha e detecção
+
+Os corvos sobrevoam determinadas áreas em busca de alimento ou
+permanecem pousados. Conseguem perceber alvos a grandes distâncias.
+Atacam qualquer humano ou animal que ainda não esteja dominado
+pelo mal, não exclusivamente o protagonista.
+
+3.2. Sobrevoo e alerta
+
+Ao detectar um alvo, o bando passa a acompanhá-lo, circulando
+acima dele de maneira semelhante a abutres.
+
+A presença e os sons do bando alertam outras criaturas.
+O sobrevoo funciona como um aviso natural antes do ataque,
+permitindo que o alvo procure abrigo ou se prepare.
+
+Após determinado tempo, o bando inicia o ataque, independentemente
+de o alvo estar ferido ou sangrando.
+
+3.3. Ataque
+
+Os pássaros descem sobre o alvo e atacam coletivamente.
+Contra o jogador, provocam:
+
+- Dano contínuo.
+- Lentidão na movimentação.
+- Redução da lucidez enquanto atacam.
+- Obstrução parcial da visão da tela devido à quantidade de pássaros.
+
+O dano do bando não deve, por si só, ser suficiente para matar
+o jogador. Sua principal função é dificultar a movimentação,
+a percepção e a sobrevivência, agravando outras ameaças.
+
+3.4. Abrigo e perda do alvo
+
+Se o alvo entrar em um ambiente fechado, o bando interrompe o
+ataque e permanece sobrevoando o local durante algum tempo.
+
+Se o alvo não reaparecer nesse intervalo, o bando vai embora.
+Caso reapareça antes da partida, pode voltar a ser atacado.
+
+3.5. Retirada
+
+Cada pássaro pode ser morto individualmente.
+Quando uma quantidade suficiente de pássaros for eliminada,
+os sobreviventes interrompem o ataque e abandonam o local.
+O bando também pode ser afastado utilizando fogo.
+
+================================================================
+4. COMBATE E SOBREVIVÊNCIA
+================================================================
+
+Formas estabelecidas de lidar com o bando:
+
+- Combater: matar pássaros até provocar a retirada dos sobreviventes.
+- Afastar: utilizar fogo.
+- Evitar: procurar abrigo em um ambiente fechado e aguardar a partida.
+
+A criatura deve interagir com o ecossistema do jogo, podendo atacar
+outros humanos e animais sem depender da presença do protagonista.
+
+A relação quantitativa entre o número de pássaros sobreviventes e a
+intensidade dos efeitos do ataque ainda não foi definida. A redução
+gradual desses efeitos conforme o bando diminui é uma proposta.
+
+As regras gerais de contaminação e lucidez encontram-se em
+CRIATURA_01_ZUMBI_E_CONTAMINACAO.txt.
+
+================================================================
+5. PROPOSTA TÉCNICA PARA UNITY (NÃO IMPLEMENTADA)
+================================================================
+
+Possível arquitetura: um controlador central para o bando,
+responsável pela detecção de alvos, estados coletivos, alertas,
+ataques, efeitos de gameplay e retirada.
+
+Cada pássaro pode possuir representação visual e detecção de dano
+individual, sem exigir uma IA complexa ou Rigidbody ativo durante
+todo o voo. A morte individual atualiza a quantidade de integrantes
+vivos do bando.
+
+Movimentação coletiva por Boids ou trajetórias coordenadas,
+considerando separação, alinhamento e coesão. Durante o ataque,
+alguns pássaros podem realizar voos rasantes enquanto outros
+circulam o alvo.
+
+Reutilizar modelos e animações de voo, planeio, pouso e ataque.
+Variações individuais de tamanho, aparência e fase da animação
+podem evitar movimentos excessivamente sincronizados.
+
+Avaliar versões simplificadas para bandos distantes e técnicas de
+renderização em lote ou GPU Instancing, se forem compatíveis com
+a animação escolhida. Evitar colisões físicas e processamento
+desnecessários por pássaro. A obstrução visual pode ser produzida
+pela passagem de pássaros entre o jogador e a câmera.
+
+Essas alternativas são sugestões para futura avaliação, não
+decisões obrigatórias de implementação.
+
+================================================================
+6. QUESTÕES EM ABERTO
+================================================================
+
+- Quantidade de pássaros por bando.
+- Alcance de detecção e alcance dos alertas a outras criaturas.
+- Tempo de sobrevoo antes do ataque.
+- Tempo de espera sobre o abrigo.
+- Dano, lentidão e redução de lucidez.
+- Proporção ou quantidade de mortes que provoca a retirada.
+- Intensidade dos efeitos conforme o tamanho do bando.
+- Forma de utilização do fogo e critérios para afastar o bando.
+- Detalhes da detecção de abrigo, voo, pouso e seleção de alvos.
+- Limites de desempenho e escolha da arquitetura técnica.
+
+Nenhum valor numérico foi estabelecido nesta etapa.
+Este registro é documentação de design; não autoriza alterações
+de código, assets, prefabs ou cenas.
