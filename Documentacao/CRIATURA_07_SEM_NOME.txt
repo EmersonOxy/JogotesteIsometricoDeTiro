@@ -1,0 +1,104 @@
+CONSTANTINA
+CRIATURA 07 — SEM NOME (ANIMAL SILVESTRE)
+Registro de design narrativo e gameplay | 01/12/2026
+
+Este documento registra decisões de design, não funcionalidades
+já implementadas. A criatura ainda não possui nome oficial.
+
+================================================================
+1. O QUE É E APARÊNCIA
+================================================================
+
+Um animal silvestre quadrúpede que sobreviveu à contaminação da
+região. Não está contaminado pelo mal.
+
+Tem aparência semelhante à de um cachorro comum, mas não é um
+cão doméstico. A referência visual é um bicho do mato, semelhante
+a um cachorro-do-mato. A espécie e os detalhes anatômicos ainda
+não foram definidos.
+
+================================================================
+2. COMPORTAMENTO
+================================================================
+
+2.1. Independência e neutralidade
+
+O animal é neutro em relação ao jogador e possui rotina própria.
+Realiza suas atividades independentemente da presença do protagonista.
+Não interage diretamente com ele nem funciona como companheiro.
+
+Caso o jogador o ataque, pode revidar.
+
+2.2. Sobrevivência
+
+É fraco, possui baixa resistência e causa pouco dano.
+Pode atacar outras criaturas, mas quase sempre prioriza fugir
+quando ameaçado.
+
+Pode atrair criaturas hostis e servir como distração. Durante
+uma fuga, também pode conduzir ameaças na direção do jogador.
+
+2.3. Interação com o ambiente
+
+Pode quebrar caixas e revelar itens, permitindo que o jogador
+aproveite as consequências de suas ações.
+
+Não precisa fazer isso em benefício intencional do protagonista.
+
+================================================================
+3. INTERAÇÃO INDIRETA COM O JOGADOR
+================================================================
+
+O jogador pode arremessar comida para atrair o animal até outro
+local. Caso existam criaturas hostis seguindo o animal, elas
+também poderão se deslocar nessa direção.
+
+Isso permite utilizar o comportamento do animal como distração
+para desviar ameaças e facilitar a passagem por certas áreas.
+
+A estratégia não garante controle do animal ou das criaturas
+que o perseguem: ele mantém sua rotina independente e prioriza
+a fuga quando ameaçado.
+
+================================================================
+4. FUNÇÃO NO GAMEPLAY
+================================================================
+
+Representar fauna sobrevivente e independente, gerar situações
+imprevisíveis e oferecer oportunidades de interação indireta
+com o ecossistema.
+
+Sua presença pode favorecer ou prejudicar o jogador, sem que o
+animal seja um aliado ou inimigo permanente.
+
+================================================================
+5. REGRA GERAL DE CONTAMINAÇÃO
+================================================================
+
+A condição de contaminação das criaturas e NPCs é predefinida.
+Cada indivíduo já pertence a uma condição definida: contaminado
+ou não contaminado.
+
+Não haverá contaminação dinâmica nem transformação de NPCs em
+infectados durante o gameplay. O animal silvestre permanece não
+contaminado, mesmo quando ferido por criaturas infectadas.
+
+Esta regra diz respeito aos NPCs e à fauna. Não remove os efeitos
+de podridão física, exposição ao mal e perda de lucidez do
+protagonista, já estabelecidos na documentação da criatura 01.
+
+A contaminação e a transformação continuam existindo na lore.
+
+================================================================
+6. QUESTÕES EM ABERTO
+================================================================
+
+- Nome oficial, espécie de referência e aparência final.
+- Rotina, território e distribuição pelo mapa.
+- Valores de vida, dano, velocidade e alcance de detecção.
+- Condições para atacar, fugir ou quebrar caixas.
+- Tipos de comida e funcionamento do arremesso e atração.
+- Regras de perseguição por outras criaturas.
+
+Este registro é documentação de design; não autoriza alterações
+de código, assets, prefabs ou cenas.
