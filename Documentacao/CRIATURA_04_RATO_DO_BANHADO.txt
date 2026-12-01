@@ -1,0 +1,136 @@
+CONSTANTINA
+CRIATURA 04 — SEM NOME (RATO-DO-BANHADO)
+Registro de design narrativo e gameplay | 01/12/2026
+
+Este documento registra as decisões do criador nesta etapa de concepção.
+Não representa funcionalidades já implementadas.
+"Rato-do-banhado" identifica o animal de origem, não um nome oficial
+da criatura.
+
+================================================================
+1. O QUE É
+================================================================
+
+Um rato-do-banhado contaminado pelo mal, encontrado em rios, açudes,
+banhados e outras regiões alagadas.
+
+Vive geralmente em bandos e apresenta comportamento extremamente
+territorialista. Ataca invasores de seu habitat, incluindo o jogador,
+outros humanos, animais e até criaturas infectadas pelo mal.
+
+Sua principal função no gameplay é tornar travessias aquáticas
+perigosas, especialmente durante perseguições, quando o jogador
+precisa escolher entre atravessar rapidamente uma região alagada
+ou procurar outra rota.
+
+================================================================
+2. APARÊNCIA
+================================================================
+
+- Rato grande, aproximadamente do tamanho de um gato.
+- Presença de parasitas pelo corpo.
+- Veias evidentes, salivação excessiva e olhos vermelhos.
+- Parte das costas visível quando nada na superfície.
+
+================================================================
+3. COMPORTAMENTO
+================================================================
+
+3.1. Território
+
+Permanece predominantemente dentro da água. Pode sair brevemente
+para atacar nas margens, avançando alguns centímetros ou metros,
+mas retorna ao ambiente aquático em seguida.
+
+Não persegue invasores indefinidamente em terra firme.
+Seu territorialismo prevalece sobre a condição de infectado
+ou não infectado de seus alvos.
+
+3.2. Detecção e furtividade
+
+A entrada e a movimentação de um invasor na água podem chamar
+a atenção dos ratos. Caminhar devagar reduz a chance de detecção
+e pode permitir ao jogador atravessar sem ser percebido.
+
+Movimentar-se rapidamente durante uma perseguição aumenta o risco
+de ser detectado. Os parâmetros exatos permanecem em aberto.
+
+3.3. Movimento na água
+
+Os ratos podem alternar gradualmente entre a superfície e a
+submersão, aparecendo e desaparecendo na água.
+
+Na superfície, parte das costas permanece visível para que o
+jogador possa perceber a ameaça.
+
+Enquanto submersos, não conseguem atacar, mas continuam vulneráveis
+a dano e podem ser mortos. Não recebem invulnerabilidade por
+estarem escondidos.
+
+3.4. Ataques em bando
+
+Embora vivam em grupos, atacam um por vez, aproximando-se de
+diferentes direções.
+
+Ataque comum:
+- Atacam o jogador dentro da água, podendo causar sangramento
+  nas pernas.
+
+Ataque por salto:
+- Saltam em direção ao jogador e atingem seu rosto.
+- Podem provocar dano mais brutal e cegueira momentânea.
+- Retornam imediatamente à água após o impacto.
+- Não ficam agarrados ao jogador.
+
+================================================================
+4. FORÇA E PAPEL NO GAMEPLAY
+================================================================
+
+Individualmente, não são criaturas muito fortes. Seu perigo está
+na quantidade, no território e nos efeitos que podem agravar
+uma situação de combate ou fuga.
+
+Durante perseguições, atravessar uma região alagada rapidamente
+pode expor o jogador a ataques, sangramento e cegueira temporária.
+Uma travessia lenta pode reduzir a chance de detecção, mas exige
+tempo que o jogador talvez não tenha.
+
+Os ratos também podem atacar criaturas que estejam perseguindo
+o jogador, inclusive infectados, por invadirem seu território.
+Não foi definida nenhuma aliança entre ratos e outras criaturas.
+
+O sangramento pode interagir com o rastreamento dos zumbis,
+conforme as regras em CRIATURA_01_ZUMBI_E_CONTAMINACAO.txt.
+
+================================================================
+5. COMBATE E VULNERABILIDADE
+================================================================
+
+Os ratos podem ser mortos tanto na superfície quanto submersos.
+
+O criador citou, como exemplo hipotético, a possibilidade de uma
+granada atingir vários ratos dentro de um açude. Isso serve apenas
+para explicar que a submersão não deve impedir que recebam dano.
+
+Granadas NÃO foram confirmadas como armas do jogo. Nesta etapa,
+o criador informou que existem apenas três armas definidas.
+Este documento não amplia nem modifica o arsenal.
+
+================================================================
+6. QUESTÕES EM ABERTO
+================================================================
+
+- Nome oficial e origem específica da contaminação.
+- Quantidade de ratos por bando.
+- Limites territoriais e distância máxima de incursão em terra.
+- Alcance e critérios de detecção, inclusive efeito da velocidade
+  de movimentação na água.
+- Frequência e duração da submersão.
+- Intervalo entre ataques e coordenação dos integrantes do bando.
+- Vida, dano, chance de sangramento e duração da cegueira.
+- Regras detalhadas de seleção de alvos e interação entre facções.
+- Implementação da natação, saltos, colisões e dano subaquático.
+
+Nenhum valor numérico foi definido como definitivo.
+Este registro é documentação de design; não autoriza alterações
+de código, assets, prefabs ou cenas.
