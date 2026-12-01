@@ -1,0 +1,128 @@
+CONSTANTINA
+CRIATURA 05 — SEM NOME (GADO INFECTADO)
+Registro de design narrativo e gameplay | 01/12/2026
+
+Este documento registra as decisões do criador nesta etapa de concepção.
+Não representa funcionalidades já implementadas.
+"Gado infectado" é uma descrição, não um nome oficial.
+
+================================================================
+1. O QUE É
+================================================================
+
+Bovinos infectados pelo mal, encontrados em rebanhos dentro de
+cercados. São naturalmente neutros em relação ao jogador.
+Sua função é gerar desconforto durante a exploração e criar
+situações de perigo quando o jogador reage agressivamente.
+
+================================================================
+2. APARÊNCIA
+================================================================
+
+- Anatomia de bovinos comuns, sem grandes alterações de proporção.
+- Partes da pelagem e da carne ausentes.
+- Salivação excessiva.
+- Olhos brancos enquanto neutros.
+- Olhos vermelhos nos animais que passam a revidar após um ataque.
+- Olhar fixo e inquietante, acompanhando a movimentação do jogador.
+
+================================================================
+3. COMPORTAMENTO
+================================================================
+
+3.1. Neutralidade
+
+Os animais permanecem pastando enquanto observam constantemente
+a movimentação do jogador. Esse comportamento de observação é
+direcionado exclusivamente ao protagonista.
+
+Não iniciam ataques contra o jogador enquanto não forem atacados.
+
+3.2. Reação individual
+
+Ao ser atacado pelo jogador, o bovino ferido torna-se hostil,
+seus olhos ficam vermelhos e ele revida intencionalmente.
+
+A agressividade é individual: atacar um bovino não torna
+automaticamente os demais integrantes do rebanho hostis.
+
+3.3. Pânico coletivo
+
+Quando um bovino é atacado, os demais entram em pânico,
+correm em direções aleatórias e emitem mugidos e gritos.
+
+Durante essa correria, podem atingir e derrubar o jogador
+acidentalmente, mesmo sem persegui-lo intencionalmente.
+
+Se o jogador atingir outro integrante do rebanho durante o
+pânico, esse animal também passa a revidar e seus olhos ficam
+vermelhos. Dessa forma, disparos adicionais podem agravar
+progressivamente a situação.
+
+3.4. Território e fim da perseguição
+
+Os rebanhos serão encontrados dentro de cercados.
+Os bovinos hostis desistem de perseguir o jogador após
+determinado tempo ou quando ele sai do cercado.
+
+A duração exata da hostilidade e os detalhes do retorno ao
+comportamento neutro ainda não foram definidos.
+
+================================================================
+4. FORÇA E COMBATE
+================================================================
+
+- Força mediana e alta resistência a dano.
+- Ataques causam relativamente pouco dano direto.
+- Os ataques derrubam o jogador no chão.
+- Animais em pânico também podem atingir e derrubar o jogador
+  acidentalmente.
+
+A principal ameaça é a combinação de derrubadas, movimentação
+imprevisível do rebanho e possíveis ataques de vários bovinos
+que tenham sido provocados.
+
+================================================================
+5. ENCONTRO NARRATIVO E FUNÇÃO NO GAMEPLAY
+================================================================
+
+O criador imagina uma passagem obrigatória por um cercado de
+gado infectado durante a exploração.
+
+Ao entrar no cercado, o jogador percebe os animais pastando
+e acompanhando seus movimentos com os olhos brancos. A situação
+deve gerar medo e dúvida sobre a intenção dos animais, embora
+eles sejam inicialmente neutros.
+
+Caso o jogador se assuste e decida disparar contra um bovino,
+o animal atingido revida e o restante do rebanho entra em pânico.
+Ao tentar matar o animal hostil, o jogador pode atingir outros
+bovinos acidentalmente, provocando novas reações individuais
+e agravando o caos dentro do cercado.
+
+Esse é um cenário possível de gameplay, não uma sequência
+obrigatória de ações do jogador. A travessia é imaginada como
+obrigatória; o disparo não é. O jogador pode optar por atravessar
+sem provocar o rebanho.
+
+A criatura explora a incerteza e as consequências de uma reação
+precipitada, sem exigir combate para superar o encontro.
+
+================================================================
+6. QUESTÕES EM ABERTO
+================================================================
+
+- Nome oficial da criatura.
+- Localização, contexto narrativo e dimensões do cercado.
+- Quantidade de integrantes por rebanho.
+- Valores de vida, resistência, dano e duração das derrubadas.
+- Velocidade, trajetórias e duração do pânico coletivo.
+- Tempo de perseguição e regras de retorno à neutralidade.
+- Reação a ataques de outras criaturas ou humanos, ainda não
+  estabelecida.
+- Implementação de locomoção, colisões, olhar, mudança da cor
+  dos olhos e coordenação do rebanho.
+
+Nenhum valor numérico foi definido como definitivo.
+Este registro é documentação de design; não autoriza alterações
+de código, assets, prefabs ou cenas.
