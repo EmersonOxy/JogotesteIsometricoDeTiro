@@ -1,0 +1,130 @@
+CONSTANTINA
+CRIATURA 03 — SEM NOME
+Registro de design narrativo e gameplay | 01/12/2026
+
+Este documento registra as decisões do criador nesta etapa de concepção.
+Não representa funcionalidades já implementadas.
+A criatura ainda não possui nome. Nenhum nome novo foi atribuído.
+
+================================================================
+1. O QUE É
+================================================================
+
+Uma criatura única, de anatomia humanoide quadrúpede, que vive
+sozinha em um território específico. Sua origem e seu território
+serão definidos pela lore.
+
+Apesar de apresentar características humanas, não está associada
+à identidade de uma pessoa específica ou importante para a história.
+
+Sua função no gameplay é tornar a escuridão perigosa e lembrar
+o jogador da importância de manter uma fonte de luz por perto.
+
+================================================================
+2. APARÊNCIA
+================================================================
+
+- Corpo humanoide em posição de quatro patas.
+- Braços e pernas compridos.
+- Pescoço mais longo que o normal.
+- Pelos surgindo pelo corpo.
+- Rosto deformado, combinando características de morcego e lobo.
+- Garras longas.
+- Olhos que brilham no escuro.
+- Porte maior que o jogador, com o lobo cinzento como referência
+  de tamanho; dimensões e proporções exatas ainda não definidas.
+
+A aparência deve conservar características humanas, apesar das
+deformações e da postura quadrúpede.
+
+================================================================
+3. COMPORTAMENTO
+================================================================
+
+3.1. Território
+
+A criatura vive sempre sozinha e possui um território próprio.
+Não é um inimigo genérico que aparece aleatoriamente pelo mapa.
+A localização e a justificativa narrativa desse território serão
+determinadas posteriormente.
+
+3.2. Espreita
+
+A criatura espreita o jogador e se aproveita da escuridão.
+Tem medo de luz e fogo. Qualquer fonte de luz pode protegê-lo
+dentro da área iluminada, independentemente do tipo de iluminação.
+
+3.3. Ataque físico
+
+A criatura corre muito rapidamente, aproxima-se do jogador no
+escuro, desfere um único golpe forte e desaparece novamente na
+escuridão.
+
+Não permanece em combate direto após a investida. Quando ferida,
+também foge para o escuro. O tempo até uma nova tentativa de
+ataque é aleatório.
+
+3.4. Intimidação
+
+Nem toda investida resulta em um ataque físico. Em determinadas
+ocasiões, a criatura pode simplesmente correr perto do jogador
+e desaparecer, com o objetivo de assustá-lo.
+
+Essas aproximações sem contato físico provocam uma redução
+acentuada da lucidez durante alguns segundos.
+
+================================================================
+4. FORÇA E COMBATE
+================================================================
+
+A criatura possui alta resistência e demora para morrer.
+Um único golpe deve ser capaz de deixar o jogador com pouca vida,
+criando uma situação crítica.
+
+A referência inicial de deixar o jogador com 20% a 30% da vida
+máxima era ilustrativa. O dano exato não está definido e deverá
+ser equilibrado posteriormente.
+
+A principal forma de proteção é manter-se em uma área iluminada.
+A criatura não deve perder seu comportamento de emboscada quando
+ferida: ela retorna à escuridão e aguarda outra oportunidade.
+
+================================================================
+5. MECÂNICA DE LUCIDEZ: INTIMIDAÇÃO
+================================================================
+
+Ao sofrer uma investida de intimidação:
+
+- A barra de lucidez diminui muito rapidamente durante alguns
+  segundos, mesmo sem dano físico.
+- Depois, a lucidez afetada pela intimidação pode se recuperar
+  naturalmente, mas essa recuperação é bastante lenta.
+- O uso dos comprimidos continua sendo a forma preferível de
+  combater esse efeito.
+
+Esta recuperação natural foi definida especificamente para o
+efeito de intimidação desta criatura. Não estabelece uma regra
+de regeneração automática para toda perda de lucidez.
+
+As demais regras de lucidez e contaminação estão documentadas em
+CRIATURA_01_ZUMBI_E_CONTAMINACAO.txt.
+
+================================================================
+6. QUESTÕES EM ABERTO
+================================================================
+
+- Nome da criatura.
+- Origem e explicação narrativa de sua existência.
+- Localização e limites do território.
+- Dimensões, proporções e detalhes anatômicos.
+- Vida, resistência, dano e velocidade de movimentação.
+- Intervalos aleatórios entre investidas.
+- Critérios para escolher ataque físico ou intimidação.
+- Intensidade e duração da queda de lucidez e velocidade de
+  recuperação natural.
+- Detecção técnica das áreas iluminadas e da escuridão.
+- Implementação do modelo, rig, animações e inteligência artificial.
+
+Nenhum valor numérico foi definido como definitivo.
+Este registro é documentação de design; não autoriza alterações
+de código, assets, prefabs ou cenas.
