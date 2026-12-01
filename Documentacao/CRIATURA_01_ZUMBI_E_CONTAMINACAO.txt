@@ -103,6 +103,17 @@ o corpo passa a ser controlado pelo mal.
 O tratamento convencional de um ferimento não trata diretamente a
 influência mental.
 
+3.3. Limite de implementação — condição predefinida dos NPCs
+
+A contaminação e a transformação descritas acima existem na lore.
+Durante o gameplay, criaturas e NPCs já possuem uma condição
+predefinida: contaminados ou não contaminados. Não haverá um
+sistema dinâmico de infecção ou transformação desses indivíduos.
+
+Essa regra não elimina a podridão física e a perda de lucidez
+previstas para o protagonista. Ver também a regra registrada em
+CRIATURA_07_SEM_NOME.txt.
+
 ================================================================
 4. MECÂNICAS DE SOBREVIVÊNCIA DO JOGADOR
 ================================================================
