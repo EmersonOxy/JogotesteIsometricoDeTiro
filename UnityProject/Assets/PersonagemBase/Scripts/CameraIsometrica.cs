@@ -51,6 +51,22 @@ namespace PersonagemBase
         public Vector3 posicaoOmbro = new Vector3(.55f,.1f,-2.65f);
         public Vector3 rotacaoOmbro = new Vector3(10,0,0);
         public float alturaEmPe = 1.45f, alturaAgachado = 1.13f;
+        [Tooltip("Unica visao do jogo: terceira pessoa acima do ombro (a visao isometrica fica desligada)")]
+        public bool somenteOmbro = true;
+        [Tooltip("Posicao da camera mirando (botao direito): mais perto do ombro")]
+        public Vector3 posicaoOmbroMirando = new Vector3(.48f, .05f, -1.55f);
+        public float fovOmbro = 62f, fovMirando = 50f;
+        [Tooltip("Rapidez da aproximacao ao mirar")]
+        public float velocidadeMira = 9f;
+        [Tooltip("Sensibilidade do mouse")]
+        public float sensibilidade = .16f;
+        [Tooltip("Distancia minima da camera ate o ombro quando algo fica atras (nao entra no corpo)")]
+        public float distanciaMinimaOmbro = .85f;
+        [Tooltip("Altura minima da camera acima do chao")]
+        public float folgaChao = .35f;
+        float mira;
+        float alturaAtual = -1f, alturaVel, pivoY, pivoYVel;
+        bool pivoYIniciado;
         float yaw, pitch, fovIso;
 
 #if ENABLE_INPUT_SYSTEM
@@ -66,6 +82,12 @@ namespace PersonagemBase
             distanciaAlvo = distancia = Mathf.Clamp(distancia, distanciaMinima, distanciaMaxima);
             fovIso = GetComponent<Camera>().fieldOfView;
             transparencia = gameObject.AddComponent<TransparenciaCenario>();
+            if (somenteOmbro)
+            {
+                Ombro = true;
+                if (alvo) yaw = alvo.eulerAngles.y;
+                GetComponent<Camera>().fieldOfView = fovOmbro;
+            }
             Posicionar(true);
         }
 
@@ -82,6 +104,7 @@ namespace PersonagemBase
             bool trocar = Input.GetKeyDown(KeyCode.V), liberar = AltPressionado, orbitar = Input.GetMouseButton(2);
             Vector2 delta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 8;
 #endif
+            if (somenteOmbro) { trocar = false; Ombro = true; }
             if (trocar)
             {
                 Ombro = !Ombro;
@@ -91,14 +114,33 @@ namespace PersonagemBase
             Cursor.lockState = Ombro && !liberar ? CursorLockMode.Locked : CursorLockMode.None;
             if (Ombro && alvo)
             {
-                if (!liberar) { yaw += delta.x * .16f; pitch = Mathf.Clamp(pitch - delta.y * .16f,-48-rotacaoOmbro.x,68-rotacaoOmbro.x); }
+                if (!liberar) { yaw += delta.x * sensibilidade; pitch = Mathf.Clamp(pitch - delta.y * sensibilidade,-48-rotacaoOmbro.x,68-rotacaoOmbro.x); }
                 var rot = Quaternion.Euler(pitch+rotacaoOmbro.x,yaw+rotacaoOmbro.y,rotacaoOmbro.z);
-                var pivot = alvo.position + Vector3.up * (alvo.TryGetComponent<ControleJogador>(out var j) && j.Agachado ? alturaAgachado : alturaEmPe);
-                var offset = rot * posicaoOmbro;
+                bool temJogador = alvo.TryGetComponent<ControleJogador>(out var j);
+                // mirando: a camera chega mais perto do ombro e fecha um pouco o campo de visao
+                mira = Mathf.MoveTowards(mira, temJogador && j.MirandoManual ? 1f : 0f, velocidadeMira * Time.deltaTime);
+                float mz = mira * mira * (3f - 2f * mira);
+                GetComponent<Camera>().fieldOfView = Mathf.Lerp(fovOmbro, fovMirando, mz);
+                // altura da camera acompanha o agachar devagar (sem pulo de camera)
+                float alvoAltura = temJogador ? Mathf.Lerp(alturaEmPe, alturaAgachado, j.PesoAgachado) : alturaEmPe;
+                alturaAtual = alturaAtual <= 0f ? alvoAltura : Mathf.SmoothDamp(alturaAtual, alvoAltura, ref alturaVel, .28f);
+                // o pivo vertical tambem e suavizado (degraus/terreno nao sacodem a camera)
+                float baseY = alvo.position.y;
+                pivoY = pivoYIniciado ? Mathf.SmoothDamp(pivoY, baseY, ref pivoYVel, .08f) : baseY;
+                pivoYIniciado = true;
+                var pivot = new Vector3(alvo.position.x, pivoY, alvo.position.z) + Vector3.up * alturaAtual;
+                var offset = rot * Vector3.Lerp(posicaoOmbro, posicaoOmbroMirando, mz);
                 float dist = offset.magnitude;
                 if (Physics.SphereCast(pivot,.12f,offset.normalized,out var hit,dist,~0,QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(alvo))
-                    dist = Mathf.Max(.12f,hit.distance-.04f);
-                transform.SetPositionAndRotation(pivot + offset.normalized * dist,rot);
+                    dist = Mathf.Max(distanciaMinimaOmbro,hit.distance-.04f);
+                var posCam = pivot + offset.normalized * dist;
+                // agachado olhando para baixo a camera batia no chao e entrava no corpo: mantem uma folga acima do chao
+                if (Physics.Raycast(posCam + Vector3.up * 1.5f, Vector3.down, out var chao, 3f, ~0, QueryTriggerInteraction.Ignore) &&
+                    !chao.transform.IsChildOf(alvo) && posCam.y < chao.point.y + folgaChao)
+                    posCam.y = chao.point.y + folgaChao;
+                var camC = GetComponent<Camera>();
+                if (camC.nearClipPlane > .05f) camC.nearClipPlane = .05f;
+                transform.SetPositionAndRotation(posCam,rot);
                 transparencia.Restaurar();
                 return;
             }

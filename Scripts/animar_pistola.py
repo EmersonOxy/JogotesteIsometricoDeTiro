@@ -73,7 +73,9 @@ class Pistola:
         Lc.apply_lpose(rig, L, order)
         self.peito_ref = arm.pose.bones["UpperChest"].matrix.copy()
         self.ultimo_giro = {}
-        self.corpo = None          # (cx, cy, rx, ry, z0, z1): se definido, o cotovelo evita entrar no tronco
+        # (cx, cy, rx, ry, z0, z1): elipse do tronco (medida no Corpo_Torso + folga); o cotovelo/braco evita entrar nela
+        self.corpo = (0.0, 0.0, 0.25, 0.195, 0.95, 1.52)          # com a grossura do braco
+        self.dentro_peso = 6000.0
 
     def delta_peito(self, L_tronco):
         """Quanto o peito se moveu (para a pistola acompanhar o tronco)."""
@@ -202,7 +204,7 @@ class Pistola:
             R3e = self.rot_mao("Left", Ra @ E_M, Ra @ V(-1.0, 0.0, 0.0))
             palma_centro = Vector(cabo) + Rm @ APOIO_PALMA
             ap = self.punho_pela_palma("Left", palma_centro, R3e)
-            L.arm("Left", ap, self.pole_alinhado("Left", ap, R3e, pole_l or (1.0, 0.2, -1.0), Dp), R3e)
+            L.arm("Left", ap, self.pole_alinhado("Left", ap, R3e, pole_l or (1.0, 0.15, -0.8), Dp), R3e)
         elif mao_esq is not None:
             pos, pole, R3e = mao_esq
             L.arm("Left", Vector(pos), self.pole_alinhado("Left", pos, R3e, pole, Dp), R3e)
@@ -219,7 +221,7 @@ def pes_parado(rig, L, frente=0.0, tras=0.0):
 
 # ------------------------------------------------------------------ poses
 
-PRONTA = dict(cabo=V(-0.06, -0.22, 1.42), F=V(0.03, -0.71, 0.71), U=V(0.0, 0.71, 0.71), pr=V(-0.5, 0.2, -1.0))   # altura do rosto, cano 45 graus para frente (o braco curto consegue com o punho reto)
+PRONTA = dict(cabo=V(-0.05, -0.33, 1.34), F=V(0.03, -0.80, 0.60), U=V(0.0, 0.60, 0.80), pr=V(-1.0, 0.15, -0.8))   # pronta: pistola na frente do peito, cotovelos para baixo e para fora (nao encostam no tronco)   # altura do rosto, cano 45 graus para frente (o braco curto consegue com o punho reto)
 MIRA = dict(cabo=V(-0.035, -0.455, 1.33), F=V(0.0, -1.0, 0.0), U=V(0.0, 0.0, 1.0), pr=V(-0.7, 0.1, -0.7))
 RECARGA = dict(cabo=V(-0.03, -0.27, 1.17), F=V(0.35, -0.85, 0.40), U=V(-0.55, 0.15, 1.0), pr=V(-0.8, 0.3, -0.6))
 

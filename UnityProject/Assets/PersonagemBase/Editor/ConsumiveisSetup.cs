@@ -99,7 +99,7 @@ namespace PersonagemBase.EditorTools
                     visual.transform.localPosition -= new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
                     var coleta = chao.AddComponent<ItemChao>();
                     coleta.nomeItem=id; coleta.quantidade=pilula ? 18 : 1;
-                    var prefab=PrefabUtility.SaveAsPrefabAsset(chao,Raiz+"Prefabs/"+id+"_Chao.prefab");
+                    var prefab=PrefabFisico.Salvar(chao,Raiz+"Prefabs/"+id+"_Chao.prefab");
                     UnityEngine.Object.DestroyImmediate(chao);
                     if (!cena.GetRootGameObjects().Any(o=>o.name==id+"_Chao"))
                     {

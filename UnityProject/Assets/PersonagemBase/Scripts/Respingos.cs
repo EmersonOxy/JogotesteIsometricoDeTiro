@@ -17,6 +17,7 @@ namespace PersonagemBase
         Mesh malha;
         public static void Impacto(IRecebeGolpe alvo,Vector3 origem,int dano,Vector3? contato=null)
         {
+            if (Application.isPlaying) ReacaoImpacto.Registrar(alvo, origem, dano, contato);
             if(dano <= 0 || !Application.isPlaying || !(alvo is VidaJogador || alvo is InimigoZumbi || alvo is InimigoBandido)) return;
             var corpo=(Component)alvo;
             var vida=corpo as VidaJogador;

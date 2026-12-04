@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2857812022191273593}
   - component: {fileID: 3613134932405639852}
   - component: {fileID: 808489484025763078}
+  - component: {fileID: 5272023242059969269}
   m_Layer: 0
   m_Name: Pistola_Chao
   m_TagString: Untagged
@@ -86,6 +87,20 @@ MonoBehaviour:
   periodo: 2.4
   passagem: 0.85
   baseBorda: 0.05
+--- !u!114 &5272023242059969269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370802491434195378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c46dd392b26249b43bebd02f0c1036cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.ObjetoFisico
+  massa: 0
+  atritoCaixa: 0.58
 --- !u!1001 &3554290098950072255
 PrefabInstance:
   m_ObjectHideFlags: 0

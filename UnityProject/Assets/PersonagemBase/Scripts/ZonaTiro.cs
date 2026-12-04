@@ -122,12 +122,13 @@ namespace PersonagemBase
         public static bool PrimeiroObjeto(Ray r, float max, Transform ignorar, out RaycastHit hit)
         {
             hit = default;
-            var hits = Physics.RaycastAll(r, max, ~0, QueryTriggerInteraction.Ignore);
+            var hits = Physics.RaycastAll(r, max, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
             foreach (var h in hits)
             {
                 var t = h.collider.transform;
                 if (ignorar && t.IsChildOf(ignorar)) continue;
+                if (h.collider.GetComponentInParent<ItemChao>()) continue;
                 if (h.collider.GetComponentInParent<Combatente>()) continue;      // personagem: so pelos ossos
                 hit = h;
                 return true;

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6142149963719017992}
   - component: {fileID: 7909015506249605106}
   - component: {fileID: 4788627184378894221}
+  - component: {fileID: 3925475242741455774}
   m_Layer: 0
   m_Name: Caixa_Madeira
   m_TagString: Untagged
@@ -84,6 +85,21 @@ MonoBehaviour:
     chance: 0.04
   - prefab: {fileID: 9201935855519991183, guid: 98a51ef3a3c7f9d4d915986de162be33, type: 3}
     chance: 0.03
+  simularTabuas: 1
+--- !u!114 &3925475242741455774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5857079892889214879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c46dd392b26249b43bebd02f0c1036cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.ObjetoFisico
+  massa: 0
+  atritoCaixa: 0.58
 --- !u!1001 &7094400155529576279
 PrefabInstance:
   m_ObjectHideFlags: 0

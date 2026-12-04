@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3319142415026305401}
   - component: {fileID: 967530390658706407}
   - component: {fileID: 5581844993190462036}
+  - component: {fileID: 5431382329943018528}
   m_Layer: 0
   m_Name: Caixa_Medica
   m_TagString: Untagged
@@ -81,6 +82,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.CaixaMedicaItem
   raioAbrir: 2.2
   folga: 0.5
+--- !u!114 &5431382329943018528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1299346477710425679}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c46dd392b26249b43bebd02f0c1036cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.ObjetoFisico
+  massa: 0
+  atritoCaixa: 0.58
 --- !u!1001 &7543858851831992285
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -9,6 +9,7 @@ namespace PersonagemBase
     /// opacidade menor embaixo, afina e some na ponta de cima. Tem uma area clicavel (o jogador clica
     /// e o personagem vai ate o item e pega). A aparencia da linha vem de Resources/ConfigLinhaItem (vale para todos os itens).
     /// </summary>
+    [RequireComponent(typeof(ObjetoFisico))]
     public class ItemChao : MonoBehaviour
     {
         [Header("Item")]
@@ -45,6 +46,7 @@ namespace PersonagemBase
 
         void Awake()
         {
+            if (!GetComponent<ObjetoFisico>()) gameObject.AddComponent<ObjetoFisico>();
             CalcularCentro();
             if (!GetComponent<Collider>())
             {
@@ -154,6 +156,7 @@ namespace PersonagemBase
         {
             if (coletado) return;
             coletado = true;
+            GetComponent<ObjetoFisico>()?.Suspender();
             Todos.Remove(this);
             if (nucleo) nucleo.enabled = false;
             if (halo) halo.enabled = false;

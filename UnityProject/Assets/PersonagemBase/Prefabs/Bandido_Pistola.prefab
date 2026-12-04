@@ -455,6 +455,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8517651950889547242}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 402482457566733702}
   m_SourcePrefab: {fileID: 100100000, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}
 --- !u!137 &364576158317611515 stripped
 SkinnedMeshRenderer:
@@ -588,6 +591,7 @@ MonoBehaviour:
   alcanceEspada: 1.4
   impactoEspada: 0.48
   momentoPegar: 1.05
+  velocidadePegar: 1.7
   momentoCura: 2.45
   duracaoCura: 3.2
   podeEmendarEm: 0.6
@@ -817,6 +821,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.Combatente
   faccao: 2
+--- !u!114 &402482457566733702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6756018663922127084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8ace82dfd09c3647ae0ba0b9cbff680, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.RagdollHumano
+  limiteAtivos: 8
+  impulsoPorDano: 0.16
+  impulsoMaximo: 6
 --- !u!4 &7128334985388259611 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3742407835892290726, guid: 4d88a93f192c3a942b64fb8ed71cf938, type: 3}

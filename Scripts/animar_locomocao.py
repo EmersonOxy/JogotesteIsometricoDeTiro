@@ -262,37 +262,35 @@ def upper_walk(L, t, k):
 
 
 def upper_run(L, t, k):
-    """Corrida de guerreiro: costas inclinadas e curvadas para frente, ombros engajados,
-    antebracos a ~45 graus em direcao ao peitoral (virados de lado, nao retos para frente),
-    punhos fechados, bracos bombeando forte, cabeca firme olhando adiante."""
+    """Corrida realista (referencia de jogos AAA / biomecanica): tronco quase reto (~9 graus para frente),
+    cabeca estavel olhando adiante, quadril gira pouco e os ombros giram ao contrario (sutil), bracos dobrados
+    ~90 graus balancando para frente e para tras (cruzam pouco a frente do corpo), maos relaxadas."""
     w = 2 * math.pi * t / RUN["T"]
     c, s_ = math.cos(w), math.sin(w)
-    # costas inclinadas e curvadas para frente
-    L.add("Hips", 'X', 10 * k)
-    L.add("Spine", 'X', 8 * k)
-    L.add("Chest", 'X', 6 * k)
-    L.add("UpperChest", 'X', 5 * k)
-    L.add("Hips", 'Z', -5 * c * k)
-    L.add("Hips", 'Y', -1.5 * s_ * k)
-    L.add("Spine", 'Z', 2.5 * c * k)
-    L.add("UpperChest", 'Z', 7 * c * k)                 # ombros conduzem (giro contrario ao quadril)
-    # pisada com peso: o tronco "assenta" logo depois do contato
+    # tronco: leve inclinacao para frente
+    L.add("Hips", 'X', 4 * k)
+    L.add("Spine", 'X', 3 * k)
+    L.add("Chest", 'X', 2 * k)
+    # quadril gira com a perna que vai a frente; ombros giram ao contrario (pouco)
+    L.add("Hips", 'Z', -6 * c * k)
+    L.add("Hips", 'Y', -2 * s_ * k)
+    L.add("Spine", 'Z', 4 * c * k)
+    L.add("UpperChest", 'Z', 5 * c * k)
+    # peso: o tronco assenta um pouco logo depois do contato
     assenta = math.cos(4 * math.pi * (t / RUN["T"] - 0.12))
-    L.add("Chest", 'X', 1.5 * assenta * k)
-    # cabeca firme olhando adiante (compensa a inclinacao das costas)
-    L.add("Neck", 'X', -(24 + 1.5 * assenta) * k)
-    L.add("Head", 'X', -2 * k)
-    L.add("Neck", 'Z', -2.5 * c * k)
+    L.add("Chest", 'X', 1.0 * assenta * k)
+    # cabeca estavel (compensa so a inclinacao e o giro)
+    L.add("Neck", 'X', -(8 + 1.0 * assenta) * k)
+    L.add("Neck", 'Z', -3 * c * k)
     for side, sg in SIDES:
         sgn = 1 if side == "Left" else -1
         a = c * sgn                                     # +1 = braco atras
-        a1 = math.cos(w - 0.25) * sgn                   # antebraco levemente atrasado
-        L.add(side + "Shoulder", 'Y', -sg * 2 * k)      # ombros engajados
-        L.add(side + "UpperArm", 'Y', -sg * 6 * k)      # cotovelos um pouco abertos
-        L.add(side + "UpperArm", 'X', (26 * a if a > 0 else 16 * a) * k)    # bombeia mais para tras
-        L.add(side + "LowerArm", 'X', -(102 - 10 * max(0.0, -a1)) * k)      # antebraco horizontal (compensa a inclinacao)
-        L.add(side + "LowerArm", 'Z', -sg * 68 * k)     # antebraco a ~45 graus para o peitoral (de lado)
-        L.add(side + "Hand", 'X', -8 * k)               # punho fechado e firme
+        a1 = math.cos(w - 0.35) * sgn                   # antebraco atrasado (segue o braco)
+        L.add(side + "UpperArm", 'Y', -sg * 3 * k)      # cotovelos perto do corpo
+        L.add(side + "UpperArm", 'X', (24 * a if a > 0 else 28 * a) * k)
+        L.add(side + "LowerArm", 'X', -(84 + 14 * max(0.0, -a1)) * k)     # mais dobrado quando vai a frente
+        L.add(side + "LowerArm", 'Z', -sg * 18 * k)     # cruza um pouco a frente do corpo
+        L.add(side + "Hand", 'X', -4 * k)
 
 
 # ------------------------------------------------------------------ poses de cada animacao

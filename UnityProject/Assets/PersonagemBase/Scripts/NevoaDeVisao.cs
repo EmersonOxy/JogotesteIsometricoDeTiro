@@ -25,7 +25,7 @@ namespace PersonagemBase
                 (cam.cameraType != CameraType.Game || !cam.CompareTag("MainCamera"))) return;
             if (cam.cameraType == CameraType.Game && cam.TryGetComponent<CameraIsometrica>(out var cameraJogo) && cameraJogo.Ombro) return;
             if (!jogador || !jogador.isActiveAndEnabled)
-                jogador = Object.FindFirstObjectByType<ControleJogador>();
+                jogador = Object.FindAnyObjectByType<ControleJogador>();
             if (!jogador || (jogador.forcaNevoa <= 0 && !jogador.usarCone)) return;
             if (!material)
             {

@@ -739,6 +739,7 @@ MonoBehaviour:
   alcanceEspada: 1.4
   impactoEspada: 0.48
   momentoPegar: 1.05
+  velocidadePegar: 1.7
   momentoCura: 2.45
   duracaoCura: 3.2
   podeEmendarEm: 0.6

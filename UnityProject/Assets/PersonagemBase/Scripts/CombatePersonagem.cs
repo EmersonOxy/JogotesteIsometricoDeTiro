@@ -57,6 +57,9 @@ namespace PersonagemBase
         [Header("Pegar item")]
         [Tooltip("Momento em que a mao esquerda fecha no item (s)")]
         public float momentoPegar = 1.05f;
+        [Tooltip("Rapidez da animacao de pegar item (1 = original)")]
+        public float velocidadePegar = 1.7f;
+        static readonly int RitmoPegar_ = Animator.StringToHash("RitmoPegar");
         /// <summary>Chamado quando a mao fecha no item (use para tirar o item do chao e colocar no inventario).</summary>
         public event System.Action AoPegarItem;
 
@@ -129,7 +132,7 @@ namespace PersonagemBase
 
         Animator animator;
         int camadaMembros = -1;
-        int camadaPistola = -1, camadaRecarga = -1, camadaRifle = -1;
+        int camadaPistola = -1, camadaRecarga = -1, camadaRifle = -1, camadaRifleCorpo = -1, camadaAgachadoC = -1;
         AtiradorPistola atirador;
         AtiradorRifle atiradorRifle;
         TipoAtaque proximo = TipoAtaque.Soco;
@@ -159,6 +162,8 @@ namespace PersonagemBase
             camadaPistola = animator.GetLayerIndex("Pistola");
             camadaRecarga = animator.GetLayerIndex("Pistola_Recarga");
             camadaRifle = animator.GetLayerIndex("Rifle");
+            camadaRifleCorpo = animator.GetLayerIndex("Rifle_Corpo");
+            camadaAgachadoC = animator.GetLayerIndex("Agachado");
             atirador = GetComponent<AtiradorPistola>();
             atiradorRifle = GetComponent<AtiradorRifle>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
@@ -294,6 +299,7 @@ namespace PersonagemBase
         {
             if (EmMorteOuNascimento || Atacando || Pegando || MaosOcupadas) return false;
             animator.SetTrigger(Pegar_);
+            foreach (var p in animator.parameters) if (p.nameHash == RitmoPegar_) { animator.SetFloat(RitmoPegar_, velocidadePegar); break; }
             tempoPegar = 0f;
             return true;
         }
@@ -318,7 +324,7 @@ namespace PersonagemBase
             if (tempoParado > 0f) tempoParado -= dt;
             if (tempoPegar >= 0f)
             {
-                tempoPegar += dt;
+                tempoPegar += dt * Mathf.Max(.1f, velocidadePegar);
                 if (tempoPegar >= momentoPegar)
                 {
                     tempoPegar = -1f;
@@ -363,7 +369,17 @@ namespace PersonagemBase
             {
                 float alvoRf = arma == Arma.Rifle && !EmMorteOuNascimento && !Pegando && !MaosOcupadas ? 1f : 0f;
                 animator.SetLayerWeight(camadaRifle, Mathf.MoveTowards(animator.GetLayerWeight(camadaRifle), alvoRf, velocidadeCamadaPistola * dt));
+                if (camadaRifleCorpo >= 0)
+                {
+                    // quadril/coluna do rifle so mirando/atirando em pe (correndo, o corpo segue a corrida)
+                    var ar = atiradorRifle;
+                    bool postura = alvoRf > 0f && ar && (ar.Mirando || ar.Atirando || ar.ManobrandoFerrolho);
+                    float agachado = camadaAgachadoC >= 0 ? animator.GetLayerWeight(camadaAgachadoC) : 0f;
+                    float alvoCorpo = postura ? 1f - agachado : 0f;
+                    animator.SetLayerWeight(camadaRifleCorpo, Mathf.MoveTowards(animator.GetLayerWeight(camadaRifleCorpo), alvoCorpo, 5f * dt));
+                }
             }
+            PosturaTronco(dt);
             // durante o ataque o dano so mexe tronco e cabeca: o soco/chute mantem a forma
             if (camadaMembros < 0) return;
             float alvo = Atacando ? 0f : 1f;
@@ -433,11 +449,48 @@ namespace PersonagemBase
             return true;
         }
 
+        static readonly int PesoRifleBaixo_ = Animator.StringToHash("PesoRifleBaixo");
+        static readonly int PesoRifleMira_ = Animator.StringToHash("PesoRifleMira");
+        static readonly int PesoPistolaPronta_ = Animator.StringToHash("PesoPistolaPronta");
+        static readonly int PesoPistolaMira_ = Animator.StringToHash("PesoPistolaMira");
+        bool temPostura, posturaVerificada;
+        float pRB, pRM, pPP, pPM;
+
+        /// <summary>
+        /// Postura do tronco da arma (camada aditiva "Arma_Tronco"): rifle baixo / mirando, pistola pronta / mirando.
+        /// As pernas e o quadril continuam da locomocao. Agachado mirando, o tronco ja vem da camada do agachado.
+        /// </summary>
+        void PosturaTronco(float dt)
+        {
+            if (!posturaVerificada)
+            {
+                posturaVerificada = true;
+                foreach (var p in animator.parameters) if (p.nameHash == PesoRifleBaixo_) temPostura = true;
+            }
+            if (!temPostura) return;
+            float agachado = camadaAgachadoC >= 0 ? animator.GetLayerWeight(camadaAgachadoC) : 0f;
+            float wR = camadaRifle >= 0 ? animator.GetLayerWeight(camadaRifle) : 0f;
+            float wP = camadaPistola >= 0 ? animator.GetLayerWeight(camadaPistola) : 0f;
+            var ar = atiradorRifle;
+            bool miraR = ar && (ar.Mirando || ar.Atirando || ar.ManobrandoFerrolho);
+            bool miraP = atirador && (atirador.Mirando || atirador.Atirando);
+            float k = dt * 6f;
+            pRB = Mathf.MoveTowards(pRB, wR * (miraR ? 0f : 1f), k);
+            pRM = Mathf.MoveTowards(pRM, wR * (miraR ? 1f - agachado : 0f), k);
+            pPP = Mathf.MoveTowards(pPP, wP * (miraP ? 0f : 1f), k);
+            pPM = Mathf.MoveTowards(pPM, wP * (miraP ? 1f - agachado : 0f), k);
+            animator.SetFloat(PesoRifleBaixo_, pRB);
+            animator.SetFloat(PesoRifleMira_, pRM);
+            animator.SetFloat(PesoPistolaPronta_, pPP);
+            animator.SetFloat(PesoPistolaMira_, pPM);
+        }
+
         /// <summary>Reacao de dano. Fraco: so o tronco vai para tras. Forte: o corpo todo sofre.</summary>
-        public void LevarDano(bool forte = false)
+        public void LevarDano(bool forte = false, bool animar = true)
         {
             if (EmMorteOuNascimento) return;
             tempoParado = tempoParadoAoLevarDano;                                  // fica sem andar um instante
+            if (!animar) return;                                                   // reacao feita por codigo (ReacaoImpacto)
             animator.SetTrigger(forte ? DanoForte : DanoFraco);                    // tronco e cabeca
             animator.SetTrigger(forte ? DanoForteMembros : DanoFracoMembros);      // bracos e pernas
         }

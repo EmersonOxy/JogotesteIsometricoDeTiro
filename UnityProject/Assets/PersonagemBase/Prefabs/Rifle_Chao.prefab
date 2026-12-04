@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3515672701975855755}
   - component: {fileID: 8224306901316265787}
   - component: {fileID: 1295333703694246093}
+  - component: {fileID: 173317795325871226}
   m_Layer: 0
   m_Name: Rifle_Chao
   m_TagString: Untagged
@@ -86,6 +87,20 @@ MonoBehaviour:
   periodo: 2.4
   passagem: 0.85
   baseBorda: 0.05
+--- !u!114 &173317795325871226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9201935855519991183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c46dd392b26249b43bebd02f0c1036cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersonagemBase.ObjetoFisico
+  massa: 0
+  atritoCaixa: 0.58
 --- !u!1001 &2955595120834132810
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -18,6 +18,7 @@ namespace PersonagemBase
     ///   - Sem vida: cai, solta moedas/itens e (se criado pelo spawner) afunda e some.
     /// As animacoes sao "no lugar": este script move o bandido (CharacterController) e informa "Velocidade" ao Animator.
     /// </summary>
+    [RequireComponent(typeof(RagdollHumano))]
     [RequireComponent(typeof(Animator), typeof(CharacterController), typeof(CombatePersonagem))]
     public class InimigoBandido : MonoBehaviour, IRecebeGolpe, IRecebeTiro
     {
@@ -151,8 +152,11 @@ namespace PersonagemBase
             return null;
         }
 
+        RagdollHumano ragdoll;
         void Awake()
         {
+            PesNoChao.Garantir(this);                 // pes seguem o terreno
+            if (!TryGetComponent(out ragdoll)) ragdoll = gameObject.AddComponent<RagdollHumano>();
             animator = GetComponent<Animator>();
             camadaAgachado = animator.GetLayerIndex("Agachado");
             camadaBracos = animator.GetLayerIndex("BracosAgachados");
@@ -180,10 +184,13 @@ namespace PersonagemBase
             {
                 tempoMorto += dt;
                 if (!dropou && tempoMorto >= atrasoDrop) Soltar();
-                if (sumirDepoisDe > 0f && tempoMorto >= sumirDepoisDe)
+                if (inicioSumir >= 0f || Corpos.DeveSumir(this, tempoMorto, sumirDepoisDe))
                 {
+                    // o corpo fica bastante tempo (Corpos); depois afunda no chao e some
+                    if (inicioSumir < 0f) inicioSumir = tempoMorto;
+                    ragdoll.Congelar();
                     transform.position += Vector3.down * (0.35f * dt);
-                    if (tempoMorto >= sumirDepoisDe + 2.5f) Destroy(gameObject);
+                    if (tempoMorto >= inicioSumir + 2.5f) { Corpos.Remover(this); Destroy(gameObject); }
                 }
                 return;
             }
@@ -329,7 +336,7 @@ namespace PersonagemBase
             var olho = transform.position + Vector3.up * 1.45f;
             var peito = quem.position + Vector3.up * 1.1f;
             var dir = peito - olho;
-            foreach (var h in Physics.RaycastAll(olho, dir.normalized, dir.magnitude, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var h in Physics.RaycastAll(olho, dir.normalized, dir.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 var t = h.collider.transform;
                 if (t.IsChildOf(transform) || t.IsChildOf(quem)) continue;
@@ -379,6 +386,7 @@ namespace PersonagemBase
                     // para, vira, mira e atira
                     dir = para;
                     if (!arma.Mirando) { arma.Mirar(true); tempoMirando = 0f; }
+                    MiraColuna.De(this).Mirar(alvo.transform.position + Vector3.up * 1.1f);   // inclina o tronco para o alvo
                     tempoMirando += dt;
                     bool virado = Vector3.Angle(transform.forward, para) < 10f;
                     var rifle = arma as AtiradorRifle;
@@ -493,7 +501,7 @@ namespace PersonagemBase
         bool Livre(Vector3 dir, float alcance)
         {
             var origem = transform.position + Vector3.up * 0.6f;
-            foreach (var h in Physics.SphereCastAll(origem, 0.25f, dir, alcance, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var h in Physics.SphereCastAll(origem, 0.25f, dir, alcance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 var t = h.collider.transform;
                 if (t.IsChildOf(transform) || (alvo && t.IsChildOf(alvo.transform))) continue;
@@ -555,8 +563,8 @@ namespace PersonagemBase
             if (morto) return;
             vida = Mathf.Max(0, vida - dano);
             Debug.Log($"[InimigoBandido] {name} -{dano} | vida {vida}/{vidaMaxima}");
-            if (vida <= 0) { Morrer(); return; }
-            combate.LevarDano(forte);
+            if (vida <= 0) { Morrer(transform.position - origem, dano); return; }
+            combate.LevarDano(forte, false);              // reacao no osso atingido (ReacaoImpacto)
             // apanhou: persegue quem bateu e chama o grupo
             var atacante = Combatente.InimigoMaisPerto(Faccao.Bandido, origem, 2f);
             if (atacante)
@@ -567,21 +575,30 @@ namespace PersonagemBase
             }
         }
 
-        public void Morrer()
+        public void Morrer() => Morrer(Vector3.zero, 0);
+
+        float inicioSumir = -1f;
+
+        void Morrer(Vector3 impacto, int danoFatal)
         {
             if (morto) return;
+            inicioSumir = -1f;
+            Corpos.Registrar(this);
             Agachado = false;
             if (camadaAgachado >= 0) animator.SetLayerWeight(camadaAgachado, 0);
             if (camadaBracos >= 0) animator.SetLayerWeight(camadaBracos, 0);
+            var velocidadeImpacto = controlador.velocity;
             morto = true;
             tempoMorto = 0f;
             var arma = ArmaAtiva();
             if (arma && arma.Mirando) arma.Mirar(false);
             combate.Morrer();
+            combate.enabled = false;
             controlador.enabled = false;
             velocidadeAtual = 0f;
             animator.SetFloat(Velocidade_, 0f);
             animator.SetFloat(VelocidadeAlvo_, 0f);
+            ragdoll.Ativar(velocidadeImpacto, impacto, danoFatal);
             Todos.Remove(this);
         }
 
@@ -590,7 +607,7 @@ namespace PersonagemBase
             dropou = true;
             if (dropMoedas)
             {
-                var go = Instantiate(dropMoedas, NoChao(transform.position + transform.right * 0.5f), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                var go = Instantiate(dropMoedas, NoChao(ragdoll.Centro + transform.right * 0.5f), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
                 var item = go.GetComponent<ItemChao>();
                 if (item) item.quantidade = Random.Range(moedasMin, moedasMax + 1);
             }
@@ -599,13 +616,13 @@ namespace PersonagemBase
             {
                 if (d == null || !d.prefab || Random.value > d.chance) continue;
                 var dir = Quaternion.Euler(0f, 40f + 70f * n++, 0f) * transform.right;
-                Instantiate(d.prefab, NoChao(transform.position + dir * 0.7f), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                Instantiate(d.prefab, NoChao(ragdoll.Centro + dir * 0.7f), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
             }
         }
 
         Vector3 NoChao(Vector3 p)
         {
-            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore)
+            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var hit, 5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 && !hit.collider.transform.IsChildOf(transform))
                 p.y = hit.point.y;
             return p;

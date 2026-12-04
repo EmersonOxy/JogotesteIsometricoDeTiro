@@ -8,6 +8,7 @@ namespace PersonagemBase
     /// (moedas e, com sorte, municao, kit medico ou arma). Depois de quebrar, some da cena.
     /// Clicar na caixa faz o jogador ir ate ela e bater (como num inimigo).
     /// </summary>
+    [RequireComponent(typeof(ObjetoFisico))]
     public class CaixaMadeira : MonoBehaviour, IRecebeGolpe
     {
         public int vidaMaxima = 30;
@@ -24,6 +25,9 @@ namespace PersonagemBase
         static readonly int Golpe = Animator.StringToHash("Golpe");
         static readonly int Quebrar = Animator.StringToHash("Quebrar");
 
+        [Tooltip("Após o início da animação de quebra, as tábuas passam a colidir com o cenário.")]
+        public bool simularTabuas = true;
+
         Animator animator;
         int vida;
         bool quebrada;
@@ -34,6 +38,7 @@ namespace PersonagemBase
 
         void Awake()
         {
+            if (!GetComponent<ObjetoFisico>()) gameObject.AddComponent<ObjetoFisico>();
             animator = GetComponentInChildren<Animator>();
             if (animator) animator.cullingMode = AnimatorCullingMode.CullCompletely;
             vida = vidaMaxima;
@@ -51,14 +56,43 @@ namespace PersonagemBase
         {
             if (quebrada) return;
             quebrada = true;
+            GetComponent<ObjetoFisico>()?.Suspender();
             if (animator)
             {
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 animator.Play(Quebrar, 0, 0f);
+                if (simularTabuas) StartCoroutine(SoltarTabuas());
             }
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
             Soltar();
             Destroy(gameObject, apagarDepoisDe);
+        }
+
+        System.Collections.IEnumerator SoltarTabuas()
+        {
+            const float inicio = .12f;
+            yield return new WaitForSeconds(inicio);
+            var pecas = GetComponentsInChildren<MeshFilter>();
+            var anteriores = new Vector3[pecas.Length];
+            for (int i = 0; i < pecas.Length; i++) anteriores[i] = pecas[i].transform.position;
+            yield return null;
+            for (int i = 0; i < pecas.Length; i++)
+            {
+                var malha = pecas[i];
+                if (!malha.sharedMesh || !malha.name.StartsWith("Caixa_")) continue;
+                var t = malha.transform;
+                var velocidade = (t.position - anteriores[i]) / Mathf.Max(.001f, Time.deltaTime);
+                t.SetParent(null, true);
+                t.gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");
+                var caixa = t.gameObject.AddComponent<BoxCollider>();
+                caixa.center = malha.sharedMesh.bounds.center;
+                caixa.size = malha.sharedMesh.bounds.size;
+                var corpo = t.gameObject.AddComponent<Rigidbody>();
+                corpo.mass = .4f;
+                corpo.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+                corpo.linearVelocity = Vector3.ClampMagnitude(velocidade, 5);
+                Destroy(t.gameObject, Mathf.Max(.01f, apagarDepoisDe - inicio));
+            }
         }
 
         void Soltar()

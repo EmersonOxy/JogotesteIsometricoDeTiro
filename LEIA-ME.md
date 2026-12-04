@@ -44,6 +44,9 @@ As costuras ficam no pescoço, ombro, cotovelo, punho, cintura, virilha, joelho 
 - Prefab: `Assets/PersonagemBase/Prefabs/PersonagemBase.prefab`
 - Cena de demonstração com câmera isométrica: `Assets/PersonagemBase/Cenas/Demo_PersonagemBase.unity`
 - Para reconfigurar a importação: menu **Tools > Personagem Base > Configurar Personagem**
+  - **Atenção:** esse menu (e o `ConfigurarBatch`) **recria a cena Demo e os prefabs do zero**. A cena agora tem edições
+    feitas à mão (terreno com elevações, ciclo dia/noite etc.), que seriam apagadas. Use os menus menores de
+    **Tools > Personagem Base** (cada um muda só uma parte do Animator; veja "Animações novas" abaixo).
 
 Componente `PersonagemModular` (no prefab):
 
@@ -293,8 +296,15 @@ Para alterar as animações: edite `Scripts/animar_locomocao.py` e rode:
 ## Tiros: mira exata e partes do corpo
 
 - O tiro do jogador sai do cano e vai **no ponto exato embaixo da mira** (cabeça, pernas, caixa, chão...). Dá para quebrar as caixas atirando nelas.
-- **Cabeça** (acima de 1,42 m): dano ×2 (`ArmaDeFogo.multiplicadorCabeca`). Rifle na cabeça mata zumbi com um tiro.
-- **Pernas** (abaixo de 0,8 m): dano ×0,7, o inimigo fica **lento** por 3 s e pode **cair** (rifle 60%, pistola 20%); caído, levanta sozinho depois de ~3 s.
+- **O corpo é medido pelos ossos da animação** (`Tiros.RaioNoCorpo` em `ZonaTiro.cs`): esfera na cabeça, cápsulas no tronco,
+  nas pernas e nos braços. Assim a cabeça é onde aparece na tela, mesmo com o zumbi curvado (antes era pela cápsula reta).
+- **Cabeça**: dano ×2 (`ArmaDeFogo.multiplicadorCabeca`). Rifle na cabeça mata zumbi com um tiro.
+- **Pernas**: dano ×0,7, o inimigo fica **lento** por 3 s e pode **cair** (rifle 60%, pistola 20%); caído, levanta sozinho depois de ~3 s.
+- **Mira vermelha**: fica vermelha quando o centro está na cabeça de um inimigo **e** a linha do cano chega nela.
+- **Tamanho da mira = chance de errar**: cada tiro vai para um ponto sorteado dentro do círculo. Tiros em sequência abrem
+  a mira, parado ela fecha até 40% menor, andando abre (`MiraTela`: `fatorParado`, `acumuloRajada`, `aberturaMaxima`).
+- **Recarga**: um anel em volta da mira se completa (no rifle, um pedaço por bala).
+- **Cápsulas**: a pistola e o rifle soltam cápsulas de latão com física (`CapsulaEjetada.cs`, máx. 40, somem em 10 s).
 - Zumbis e bandidos reagem pela interface `IRecebeTiro` (`Scripts/ZonaTiro.cs`).
 
 ## Vida, cura, munição e drops dos zumbis
@@ -440,3 +450,86 @@ Depois copie `Export/PersonagemBase.fbx` para `UnityProject/Assets/PersonagemBas
 Na cena `Demo_PersonagemBase`, a garrafa e a barra de cereal ficam no chão perto da posição inicial. Clique no item ou pressione **E** por perto para coletar. Pressione **B** para beber ou **Z** para comer. **C** alterna a postura agachada. Segure **Ctrl** para agachar temporariamente. Uma unidade é gasta ao terminar a animação.
 
 O inventário aparece à direita, de **1** no topo a **8** embaixo. Os slots 1–4 correspondem a rifle, pistola, espada e kit médico. Os slots 5–8 aceitam qualquer arma ou consumível disponível. Inicialmente, 5 usa água, 6 usa a barra e 7–8 estão livres. **Ctrl + 5, 6, 7 ou 8** alterna o item associado àquele slot, incluindo a opção de deixá-lo vazio. Pressione apenas o número para equipar a arma ou consumir o item.
+
+
+## HUD
+
+- **Canto inferior esquerdo** (de baixo para cima): vida numa linha fina que muda de cor (branca → amarela → laranja →
+  vermelha), munição `pente / reserva` e moedas. Levar dano pisca a borda da tela em vermelho.
+- **Inventário** (direita): slots numerados com a prévia do item (ícones em `Resources/Icones`, gerados por
+  `Scripts/icones_inventario.py`). 1 rifle, 2 pistola, 3 espada, 4 kit médico.
+
+## Chão de grama e terra
+
+- Shader `PersonagemBase/Chao` mistura grama e terra (texturas repetidas a cada 4 m) por uma máscara do mapa (manchas e
+  trilhas), com variação grande de cor. Texturas geradas por `Scripts/texturas_chao.py`; material `M_Chao_GramaTerra`.
+
+## Câmera, mira e corpo (terceira pessoa)
+
+- **Câmera só acima do ombro** (`CameraIsometrica.somenteOmbro`). Mirando (botão direito) ela chega perto do ombro e
+  fecha o campo de visão. Agachar baixa a câmera suavemente. Ela nunca entra no corpo nem no chão
+  (`distanciaMinimaOmbro`, `folgaChao`).
+- **Com arma de fogo na mão** (sem correr) o corpo olha para onde a câmera olha e as pernas andam para qualquer lado.
+- **Mirar sem arma** também anda devagar olhando para a mira (passos em 8 direções).
+- **Tronco segue a mira** (`MiraColuna.cs`): a coluna inclina para cima/baixo até o cano apontar para o ponto mirado
+  (jogador e bandidos).
+- **Reação ao impacto por código** (`ReacaoImpacto.cs`): o osso atingido é jogado na direção do golpe/tiro e volta
+  sozinho (os pais acompanham menos). Zumbis e bandidos não usam mais a animação pronta de dano.
+- **Ragdoll pelo ponto atingido** (`RagdollHumano.RegistrarImpacto`): o corpo cai empurrado a partir do osso atingido.
+- **Corpos** ficam pelo menos 5 min no chão, no máximo 60 ao mesmo tempo (`Corpos.cs`).
+- **Pés no terreno** (`PesNoChao.cs`): IK de duas juntas leva cada pé para a altura do chão embaixo dele, o quadril desce
+  o necessário e o pé apoiado inclina com a rampa. O pé nunca fica abaixo do chão.
+
+## Animações novas (passos, agachado, capturas, armas)
+
+Todas entram na Unity **sem recriar a cena**: cada parte tem um script de editor que roda sozinho ao recompilar (uma vez)
+e também um menu em **Tools > Personagem Base**:
+
+| Menu | Script de editor | O que faz |
+|---|---|---|
+| Configurar Passos Direcionais | `PassosDirecionais.cs` | camadas das pernas: 8 direções (MoveX/MoveZ) e girar no lugar (GiroPe) |
+| Configurar Passos Andando 8 Direcoes | `AndarDirecional.cs` | segundo anel do blend a 1,4 m/s |
+| Configurar Ritmo dos Passos | `RitmoPassos.cs` | os ciclos tocam no ritmo da velocidade real (pé não escorrega); pegar item 1,7× mais rápido |
+| Configurar Mira Agachado | `AgachadoMira.cs` | agachado mirando com rifle/pistola (AgachadoMira) |
+| Configurar Agachado 8 Direcoes | `AgachadoPassos.cs` | passos agachados em 8 direções (AgachadoPeso) |
+| Configurar Capturas (Mocap) | `MocapSetup.cs` | corrida (Mixamo), agachado parado/andando/lados, entrar/sair do agachado |
+| Configurar Zumbis (Mocap) | `ZumbiMocap.cs` | zumbi: parado/andando, surgir do chão, arranhar/morder, espelho e fase |
+| Configurar Armas em Camadas | `ArmasCamadas.cs` | braços das armas + tronco aditivo `Arma_Tronco` |
+| Configurar Rifle (corpo so mirando) | `RifleCorpo.cs` | (antigo, substituído pelas camadas; a camada Rifle_Corpo é removida) |
+
+### Capturas de movimento (mocap)
+
+- `Scripts/retarget_mocap.py` passa as capturas (KinemIQ `.glb`, esqueleto padrão Unreal; Mixamo `.fbx`) para o nosso
+  esqueleto: braços e pernas pela direção dos ossos (corrige A-pose × T-pose); quadril, coluna, pescoço, cabeça e
+  clavículas só pelo **movimento em relação ao repouso** (senão o peito estufa e os ombros sobem). Os ciclos ficam no
+  lugar e o log mostra a velocidade de cada captura. Correções de postura por animação em `CORRECOES`.
+- Saída: `Export/PersonagemBase_Mocap.fbx` (actions `Mocap_*`) e GIFs `GIFs/Mocap_*.gif`. Para só ver prévias:
+  `... --python Scripts/retarget_mocap.py -- Mocap_Andar_A Mocap_Zumbi_Andar` (não mexe no FBX).
+- Em uso: corrida (Mixamo "Slow Run", 2,67 m/s), agachado (parado, frente, trás, esquerda, direita, entrar, sair),
+  zumbi (parado, andando, surgir do chão, arranhar, morder). Importados mas ainda não ligados: sprint, pistola mirando,
+  correr para trás, caminhadas A/B/C.
+- Arquivos originais e licenças: `Referencia/kinemiq/` (`LICENCAS.txt`). Os arquivos do Mixamo e o boneco de prévia
+  do site não vão para o git (só ficam na máquina).
+
+### Passos em 8 direções e girar no lugar
+
+- `Scripts/animar_passos_dir.py` (0,65 m/s mirando), `-- andar` (1,4 m/s), `-- agachado` (0,72 m/s). Girar no lugar:
+  passos enquanto o corpo vira parado.
+
+### Armas em camadas (como nos jogos AAA)
+
+- **Pernas e quadril**: sempre da locomoção. **Braços**: camadas `Rifle`/`Pistola` com máscara só dos braços.
+  **Tronco**: camada **aditiva** `Arma_Tronco` (Direct blend: `PesoRifleBaixo`, `PesoRifleMira`, `PesoPistolaPronta`,
+  `PesoPistolaMira`, controlados pelo `CombatePersonagem`). Agachado mirando, o tronco vem da camada do agachado.
+- Posturas geradas por `Scripts/animar_tronco_armas.py` (quadro 0 neutro, 1–10 a pose da arma), que também faz GIFs
+  `GIFs/Arma_*.gif` juntando locomoção + tronco + braços.
+- Braços das armas (`animar_pistola.py`, `animar_rifle.py`): o cotovelo evita o tronco (elipse `Pistola.corpo`).
+- Recarregar não deixa lento e funciona correndo.
+
+### Zumbis
+
+- Parado/andando por blend (`Mov`), ritmo `RitmoZumbi`. Cada zumbi sorteia espelho, ponto do ciclo, tamanho do passo e
+  uma postura própria (`ZumbiVariacao.cs`: curvatura, cabeça tombada, ombro caído).
+- Com as capturas o zumbi anda pelo menos 0,6 m/s (`velocidadeMinimaCaptura`).
+- Zumbis do spawner **surgem do chão** com a captura (`tempoSurgir`); o "Nascimento" continua para levantar depois de cair.
+- Ataque sorteia **arranhar** ou **morder**, cada um com o momento do golpe (`impactoCapturas`).

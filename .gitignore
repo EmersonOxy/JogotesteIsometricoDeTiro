@@ -12,3 +12,8 @@
 __pycache__/
 *.pyc
 *.blend1
+
+# diagnosticos e arquivos de terceiros que nao podem ser redistribuidos soltos
+/Referencia/comparar/
+/Referencia/mixamo/
+/Referencia/kinemiq/character_ual.glb

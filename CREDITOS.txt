@@ -9,3 +9,13 @@ pesos de skinning, divisao em modulos, blend shapes (Musculoso/Pesado/Magro), UV
 
 O autor pede: nao redistribuir como modelo proprio e sempre dar credito.
 Inclua este credito nos creditos do jogo.
+
+
+Capturas de movimento (animacoes)
+---------------------------------
+KinemIQ (https://kinemiq.app/animations/) - animacoes baixadas em 2026-12-03/04, detalhes em Referencia/kinemiq/LICENCAS.txt
+  - CC0 (dominio publico): agachado (parado, frente, tras, lados, entrar, sair), sprint, pistola mirando, caminhadas e
+    zumbis da biblioteca Quaternius "Universal Animation Library".
+  - CC BY 3.0 - "Motion capture: ACCAD (The Ohio State University)": correr para tras (3 animacoes).
+  - CC BY 4.0 - "100STYLE dataset": zumbi (andar, parado, correr) estilo 100STYLE.
+Mixamo (Adobe) - corrida "Slow Run", usada conforme os termos da Adobe/Mixamo.

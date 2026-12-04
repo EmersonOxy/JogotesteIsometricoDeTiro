@@ -892,7 +892,7 @@ namespace PersonagemBase.EditorTools
             var item = raiz.AddComponent<ItemChao>();
             item.nomeItem = "Moedas";
             item.quantidade = 5;
-            var prefab = PrefabUtility.SaveAsPrefabAsset(raiz, MoedasPrefabPath);
+            var prefab = PrefabFisico.Salvar(raiz, MoedasPrefabPath);
             var mf = modelo.GetComponentInChildren<MeshFilter>();
             Log($"Prefab das moedas criado: {MoedasPrefabPath} ({mf.sharedMesh.triangles.Length / 3} triangulos, tamanho {mf.sharedMesh.bounds.size.ToString("F2")})");
             Object.DestroyImmediate(raiz);
@@ -1254,7 +1254,7 @@ namespace PersonagemBase.EditorTools
             var item = raiz.AddComponent<ItemChao>();
             item.nomeItem = nomeItem;
             item.quantidade = quantidade;
-            var prefab = PrefabUtility.SaveAsPrefabAsset(raiz, prefabPath);
+            var prefab = PrefabFisico.Salvar(raiz, prefabPath);
             Object.DestroyImmediate(raiz);
             Log($"Prefab {prefabPath} criado ({nomeItem} x{quantidade}, textura {(tex ? tex.width + " px" : "NAO ENCONTRADA")})");
             return prefab;
@@ -1344,7 +1344,7 @@ namespace PersonagemBase.EditorTools
             item.raioClique = 0.35f;
             raiz.AddComponent<CaixaMedicaItem>();
             int tris = modelo.GetComponentsInChildren<MeshFilter>().Sum(f => f.sharedMesh.triangles.Length / 3);
-            var prefab = PrefabUtility.SaveAsPrefabAsset(raiz, CaixaMedicaPrefabPath);
+            var prefab = PrefabFisico.Salvar(raiz, CaixaMedicaPrefabPath);
             Object.DestroyImmediate(raiz);
             Log($"Prefab da caixa medica criado: {CaixaMedicaPrefabPath} ({tris} triangulos)");
             return prefab;
@@ -1493,7 +1493,7 @@ namespace PersonagemBase.EditorTools
             var bri = raiz.AddComponent<BrilhoArmaChao>();
             bri.material = brilho;
             var path = Raiz + "/Prefabs/" + nome + ".prefab";
-            var prefab = PrefabUtility.SaveAsPrefabAsset(raiz, path);
+            var prefab = PrefabFisico.Salvar(raiz, path);
             Object.DestroyImmediate(raiz);
             Log($"Prefab {path} criado ({nomeItem}, reflexo de luz no lugar da linha)");
             return prefab;
@@ -1661,7 +1661,7 @@ namespace PersonagemBase.EditorTools
             b.dropsExtras = extras;
             inst.AddComponent<Combatente>().faccao = Faccao.Bandido;
             var path = Raiz + "/Prefabs/" + nome + ".prefab";
-            var prefab = PrefabUtility.SaveAsPrefabAsset(inst, path);
+            var prefab = PrefabFisico.Salvar(inst, path);
             Object.DestroyImmediate(inst);
             Log($"Prefab do bandido criado: {path} (arma {arma}, cor {cor})");
             return prefab;
@@ -2026,7 +2026,7 @@ namespace PersonagemBase.EditorTools
             var cx = raiz.AddComponent<CaixaMadeira>();
             cx.dropMoedas = moedas;
             cx.dropsExtras = extras;
-            var prefab = PrefabUtility.SaveAsPrefabAsset(raiz, CaixaMadeiraPrefabPath);
+            var prefab = PrefabFisico.Salvar(raiz, CaixaMadeiraPrefabPath);
             Object.DestroyImmediate(raiz);
             Log("Prefab da caixa de madeira criado: " + CaixaMadeiraPrefabPath);
             return prefab;
@@ -2603,7 +2603,7 @@ namespace PersonagemBase.EditorTools
             z.dropMoedas = moedas;
             z.dropsExtras = extras;
             Log($"Zumbi solta: {(moedas ? "moedas" : "nada")}" + string.Concat(extras.Where(e => e.prefab).Select(e => $", {e.prefab.name} {e.chance * 100:F0}%")));
-            PrefabUtility.SaveAsPrefabAsset(inst, ZumbiPrefabPath);
+            PrefabFisico.Salvar(inst, ZumbiPrefabPath);
             Object.DestroyImmediate(inst);
             Log("Prefab do zumbi criado: " + ZumbiPrefabPath);
         }

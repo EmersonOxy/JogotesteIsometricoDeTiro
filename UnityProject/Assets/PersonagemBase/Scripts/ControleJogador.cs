@@ -102,7 +102,6 @@ namespace PersonagemBase
         CombatePersonagem combate;
         Vector3? destino;
         bool ordemCorrer;
-        float ultimoClique = -10f;
         float velocidadeAtual;
         float quedaVertical;
         ArmaDeFogo[] armasDeFogo = new ArmaDeFogo[0];
@@ -133,8 +132,17 @@ namespace PersonagemBase
         public bool Correndo => velocidadeAtual > velocidadeAndar + 0.1f;
 
         VidaJogador necessidades;
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var corpo = hit.rigidbody;
+            if (!corpo || corpo.isKinematic || !corpo.TryGetComponent<ObjetoFisico>(out _) || hit.moveDirection.y < -.45f) return;
+            var deslocamento = Vector3.ProjectOnPlane(hit.moveDirection, Vector3.up) * hit.moveLength;
+            corpo.AddForceAtPosition(Vector3.ClampMagnitude(deslocamento, .25f) * 35f, hit.point, ForceMode.Impulse);
+        }
+
         void Awake()
         {
+            PesNoChao.Garantir(this);                 // pes seguem o terreno
             animator = GetComponent<Animator>();
             camadaBracosAgachados = animator.GetLayerIndex("BracosAgachados");
             camadaAgachado = animator.GetLayerIndex("Agachado");
@@ -309,11 +317,13 @@ namespace PersonagemBase
             bool paradoPorDano = combate && combate.ParadoPorDano;
             var dirTeclado = DirecaoTeclado();
             bool teclado = dirTeclado.sqrMagnitude > .01f;
-            bool correr = !agachar && (teclado ? shift : destino.HasValue && (shift || ordemCorrer)) &&
+            bool correr = !agachar && !(miraManual && !ComArmaDeFogo) && (teclado ? shift : destino.HasValue && (shift || ordemCorrer)) &&
                           (!necessidades || necessidades.PodeCorrer);
-            bool armaOcupada = ComArmaDeFogo && (atirador.Mirando || atirador.Atirando || atirador.Recarregando ||
+            // recarregar nao deixa lento nem e cancelado ao correr (da para recarregar correndo)
+            bool armaOcupada = ComArmaDeFogo && (atirador.Mirando || atirador.Atirando ||
                                  (atirador is AtiradorRifle rifle && rifle.ManobrandoFerrolho));
-            bool lenta = (combate && combate.MaosOcupadas) || armaOcupada;
+            // mirando sem arma (botao direito) tambem anda devagar olhando para a mira, com os passos em 8 direcoes
+            bool lenta = (combate && combate.MaosOcupadas) || armaOcupada || (miraManual && !ComArmaDeFogo);
             bool bloqueado = combate && (combate.Atacando || combate.EmMorteOuNascimento || paradoPorDano || combate.Pegando);
             if (correr && lenta && !bloqueado)
             {
@@ -374,7 +384,17 @@ namespace PersonagemBase
 
             // o tronco (cabeca primeiro) vira para o novo lado; o corpo gira atras dele
             float alvoTronco = 0f;
-            if (direcao.sqrMagnitude > 0f && !miraManual && !(lenta && ComArmaDeFogo && atirador.Mirando))
+            // com arma de fogo na mao (sem correr): o corpo olha para onde a camera olha e as pernas andam para
+            // qualquer lado (passos em 8 direcoes), como nos jogos de tiro em terceira pessoa
+            bool correndoAgora = alvo > velocidadeAndar + .1f;
+            modoCombate = ComArmaDeFogo && !correndoAgora && !bloqueado && cameraJogo && Cursor.lockState == CursorLockMode.Locked;
+            if (modoCombate && !miraManual)
+            {
+                var olhar = Vector3.ProjectOnPlane(cameraJogo.transform.forward, Vector3.up);
+                if (olhar.sqrMagnitude > .001f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(olhar), giro * dt);
+            }
+            else if (direcao.sqrMagnitude > 0f && !miraManual && !(lenta && ComArmaDeFogo && atirador.Mirando))
             {
                 float diferenca = Vector3.SignedAngle(transform.forward, direcao, Vector3.up);   // + = direita
                 alvoTronco = Mathf.Clamp(-diferenca / anguloTroncoMaximo, -1f, 1f);           // + = esquerda
@@ -385,17 +405,33 @@ namespace PersonagemBase
 
             // gravidade simples para manter o personagem no chao
             quedaVertical = controlador.isGrounded ? -1f : quedaVertical - 9.81f * dt;
-            var passo = (lenta || miraManual) && direcao.sqrMagnitude > 0f ? direcao : transform.forward;
+            var passo = (lenta || miraManual || modoCombate) && direcao.sqrMagnitude > 0f ? direcao : transform.forward;
             var movimento = passo * (velocidadeAtual * dt * (necessidades ? necessidades.FatorPasso : 1f)) + Vector3.up * (quedaVertical * dt);
             if (controlador.enabled) controlador.Move(movimento);
 
             if (necessidades) necessidades.AtualizarFolego(alvo > velocidadeAndar && velocidadeAtual > velocidadeAndar, dt);
-            int pernas = animator.GetLayerIndex("PassosDuranteAcao");
-            if (pernas >= 0) animator.SetLayerWeight(pernas, lenta && !bloqueado && velocidadeAtual > .04f ? 1f : 0f);
+            AtualizarPassos(lenta || modoCombate, bloqueado, movimento, dt);
             if (camadaAgachado >= 0)
             {
                 float peso = animator.GetLayerWeight(camadaAgachado);
-                animator.SetLayerWeight(camadaAgachado, Mathf.MoveTowards(peso, agachar && !bloqueado ? 1f : 0f, dt * 6f));
+                bool querAgachar = agachar && !bloqueado;
+                if (querAgachar != agachadoAntes)
+                {
+                    // captura de entrar/sair do agachado (camada Agachado); ao sair, a camada fica ligada ate ele levantar
+                    agachadoAntes = querAgachar;
+                    entrouComCaptura = temEntrarSair && velocidadeAtual < .3f;
+                    if (entrouComCaptura)
+                    {
+                        animator.SetTrigger(querAgachar ? AgacharEntrar_ : AgacharSair_);
+                        tempoSaindo = querAgachar ? 0f : .62f;
+                    }
+                }
+                if (tempoSaindo > 0f) tempoSaindo -= dt;
+                float alvoPeso = querAgachar || tempoSaindo > 0f ? 1f : 0f;
+                // com a captura de entrar/sair a camada entra rapido (a propria animacao abaixa o corpo); sem ela (andando
+                // rapido) a mistura e mais lenta para nao "cair" de uma vez
+                float rapidez = temEntrarSair && entrouComCaptura ? (querAgachar ? 6f : 4f) : 2.6f;
+                animator.SetLayerWeight(camadaAgachado, Mathf.MoveTowards(peso, alvoPeso, dt * rapidez));
             }
             if (camadaBracosAgachados >= 0)
             {
@@ -405,6 +441,112 @@ namespace PersonagemBase
             }
             animator.SetFloat(Velocidade, velocidadeAtual);
             animator.SetFloat(VelocidadeAlvo, alvo);
+        }
+
+        // ------------------------------------------------------------------ pernas: 8 direcoes e girar no lugar
+
+        static readonly int MoveX_ = Animator.StringToHash("MoveX");
+        static readonly int MoveZ_ = Animator.StringToHash("MoveZ");
+        static readonly int GiroPe_ = Animator.StringToHash("GiroPe");
+        static readonly int RitmoPasso_ = Animator.StringToHash("RitmoPasso");
+        static readonly int RitmoAgachado_ = Animator.StringToHash("RitmoAgachado");
+        static readonly int RitmoDirecional_ = Animator.StringToHash("RitmoDirecional");
+        bool temRitmo, ritmoVerificado, temAnelAndar;
+        bool modoCombate;
+        /// <summary>Com arma de fogo na mao: corpo virado para a camera e passos em qualquer direcao.</summary>
+        public bool ModoCombate => modoCombate;
+        static readonly int AgachadoMira_ = Animator.StringToHash("AgachadoMira");
+        bool temAgachadoMira, temAgachadoPeso, temEntrarSair, agachadoAntes;
+        float tempoSaindo;
+        bool entrouComCaptura;
+        /// <summary>0 em pe, 1 agachado (peso da camada; a camera usa para baixar suave).</summary>
+        public float PesoAgachado => camadaAgachado >= 0 && animator ? animator.GetLayerWeight(camadaAgachado) : 0f;
+        static readonly int AgacharEntrar_ = Animator.StringToHash("AgacharEntrar");
+        static readonly int AgacharSair_ = Animator.StringToHash("AgacharSair");
+        static readonly int AgachadoPeso_ = Animator.StringToHash("AgachadoPeso");
+        int camadaDirecoes = -2, camadaGiro = -2, camadaPassosAcao = -2;
+        float pesoDirecoes, pesoGiro, giroPe, yawAnterior, velocidadePassosAnim = .65f;
+        Vector2 dirPassos = Vector2.up;
+        bool temYaw;
+        [Header("Pernas")]
+        [Tooltip("Graus por segundo que correspondem ao passo de girar no lugar completo")]
+        public float giroDosPes = 100f;
+
+        /// <summary>
+        /// Andando devagar (mirando / com as maos ocupadas) as pernas usam os passos em 8 direcoes, pela direcao do
+        /// movimento em relacao a frente do corpo. Parado e virando, as pernas dao passinhos de girar no lugar.
+        /// </summary>
+        void AtualizarPassos(bool lenta, bool bloqueado, Vector3 movimento, float dt)
+        {
+            if (camadaDirecoes == -2)
+            {
+                camadaDirecoes = animator.GetLayerIndex("PassosDirecionais");
+                camadaGiro = animator.GetLayerIndex("PassosGiro");
+                camadaPassosAcao = animator.GetLayerIndex("PassosDuranteAcao");
+            }
+            dt = Mathf.Max(dt, 1e-4f);
+            bool andandoLento = lenta && !bloqueado && velocidadeAtual > .04f;
+            // velocidade real (com o cansaco) / velocidade da animacao: o ciclo toca no ritmo dos passos (pe nao escorrega)
+            float real = velocidadeAtual * (necessidades ? necessidades.FatorPasso : 1f);
+            if (!ritmoVerificado)
+            {
+                ritmoVerificado = true;
+                foreach (var c in animator.runtimeAnimatorController.animationClips)
+                    if (c && c.name == "Passo_Andar_F") temAnelAndar = true;      // passos em 8 direcoes tambem andando normal (1.4 m/s)
+                foreach (var p in animator.parameters)
+                {
+                    if (p.nameHash == RitmoPasso_) temRitmo = true;
+                    if (p.nameHash == AgachadoMira_) temAgachadoMira = true;
+                    if (p.nameHash == AgachadoPeso_) temAgachadoPeso = true;
+                    if (p.nameHash == AgacharEntrar_) temEntrarSair = true;
+                }
+            }
+            if (temAgachadoMira)
+            {
+                // agachado mirando: tronco de pe na postura da arma (1 = rifle, 2 = pistola)
+                float alvoMira = ComArmaDeFogo && atirador.Mirando ? (atirador is AtiradorRifle ? 1f : 2f) : 0f;
+                animator.SetFloat(AgachadoMira_, alvoMira, .1f, dt);
+            }
+            if (temRitmo)
+            {
+                animator.SetFloat(RitmoPasso_, Mathf.Clamp(real / Mathf.Max(velocidadeAtual, velocidadeAndar), .2f, 1.5f));
+                animator.SetFloat(RitmoAgachado_, Mathf.Clamp(real / velocidadeAgachado, .2f, 1.5f));
+                // passos em 8 direcoes: em pe a animacao anda a 0.65 m/s, agachado a 0.72 m/s
+                float pesoAgachado = camadaAgachado >= 0 ? animator.GetLayerWeight(camadaAgachado) : 0f;
+                float velPassos = temAgachadoPeso ? Mathf.Lerp(.65f, .72f, pesoAgachado) : .65f;
+                if (temAnelAndar && pesoAgachado < .5f) velPassos = Mathf.Clamp(real, .65f, velocidadeAndar);
+                animator.SetFloat(RitmoDirecional_, Mathf.Clamp(real / velPassos, .2f, 2.3f));
+                velocidadePassosAnim = velPassos;
+                if (temAgachadoPeso) animator.SetFloat(AgachadoPeso_, pesoAgachado);
+            }
+            float yaw = transform.eulerAngles.y;
+            float taxaGiro = temYaw ? Mathf.DeltaAngle(yawAnterior, yaw) / dt : 0f;      // + = virando para a direita
+            yawAnterior = yaw;
+            temYaw = true;
+            if (camadaDirecoes >= 0)
+            {
+                // so a direcao (sempre o passo inteiro); a velocidade fica com o RitmoDirecional
+                var local = transform.InverseTransformDirection(Vector3.ProjectOnPlane(movimento, Vector3.up));
+                // a direcao; o tamanho escolhe passo lento / andando e vai a zero quando para (o agachado usa o mesmo blend
+                // e precisa voltar para o parado)
+                if (local.sqrMagnitude > 1e-8f) dirPassos = new Vector2(local.x, local.z).normalized;
+                var alvoMove = dirPassos * velocidadePassosAnim * Mathf.Clamp01(velocidadeAtual / .15f);
+                animator.SetFloat(MoveX_, alvoMove.x, .12f, dt);
+                animator.SetFloat(MoveZ_, alvoMove.y, .12f, dt);
+                pesoDirecoes = Mathf.MoveTowards(pesoDirecoes, andandoLento ? 1f : 0f, dt * 6f);
+                animator.SetLayerWeight(camadaDirecoes, pesoDirecoes);
+                if (camadaPassosAcao >= 0) animator.SetLayerWeight(camadaPassosAcao, 0f);
+            }
+            else if (camadaPassosAcao >= 0) animator.SetLayerWeight(camadaPassosAcao, andandoLento ? 1f : 0f);
+            if (camadaGiro >= 0)
+            {
+                bool parado = velocidadeAtual < .05f && !bloqueado && !(combate && combate.Morto);
+                float alvo = parado ? Mathf.Clamp(-taxaGiro / Mathf.Max(1f, giroDosPes), -1f, 1f) : 0f;
+                giroPe = Mathf.MoveTowards(giroPe, alvo, dt * 5f);
+                animator.SetFloat(GiroPe_, giroPe);
+                pesoGiro = Mathf.MoveTowards(pesoGiro, parado && Mathf.Abs(giroPe) > .12f ? 1f : 0f, dt * 6f);
+                animator.SetLayerWeight(camadaGiro, pesoGiro);
+            }
         }
 
         /// <summary>Segue o item/inimigo clicado: chega perto e pega / ataca.</summary>
@@ -502,7 +644,7 @@ namespace PersonagemBase
             ponto = Vector3.zero;
             if (!cameraJogo) return false;
             var raio = cameraJogo.ScreenPointToRay(telaPos);
-            var hits = Physics.RaycastAll(raio, 500f, ~0, QueryTriggerInteraction.Collide);
+            var hits = Physics.RaycastAll(raio, 500f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             bool achouChao = false;
             foreach (var h in hits)
@@ -552,7 +694,7 @@ namespace PersonagemBase
             foreach (var b in InimigoBandido.Todos) if (b && b.Vivo) vistos.Add(b);
             // outros alvos (ex.: cilindro de teste): procura em volta do ponto do chao sob o cursor
             if (PontoNoCursor(telaPos, out var chao))
-                foreach (var col in Physics.OverlapSphere(chao, 2.5f, ~0, QueryTriggerInteraction.Ignore))
+                foreach (var col in Physics.OverlapSphere(chao, 2.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
                     var rg = col.GetComponentInParent<IRecebeGolpe>();
                     if (rg != null && rg.Vivo && !((Component)rg).transform.IsChildOf(transform)) vistos.Add(rg);
@@ -625,6 +767,13 @@ namespace PersonagemBase
             if (ComArmaDeFogo) atirador.Mirar(mirar);
             if (!mirar && !pressionou) return;
             var ponto = PontoDeMira(mouse,null);
+            if (ComArmaDeFogo && (mirar || pressionou)) MiraColuna.De(this).Mirar(ponto);   // o tronco inclina para o ponto
+            if (ComArmaDeFogo && pressionou && !mirar)
+            {
+                // tiro sem mirar (do quadril): vira para a mira antes
+                var frente = Vector3.ProjectOnPlane(ponto - transform.position, Vector3.up);
+                if (frente.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(frente);
+            }
             if (mirar && ComArmaDeFogo) MirarEm(ponto,Time.deltaTime);
             else if (mirar)
             {
@@ -906,7 +1055,7 @@ namespace PersonagemBase
             ponto = Vector3.zero;
             if (!cameraJogo) return false;
             var raio = cameraJogo.ScreenPointToRay(telaPos);
-            var hits = Physics.RaycastAll(raio, 500f, ~0, QueryTriggerInteraction.Ignore);
+            var hits = Physics.RaycastAll(raio, 500f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             float melhor = float.MaxValue;
             bool achou = false;
             foreach (var h in hits)

@@ -1,0 +1,21 @@
+Animacoes baixadas de https://kinemiq.app/animations/ em 2026-12-03 (arquivos .glb nesta pasta).
+
+CC0 (dominio publico, sem obrigacao de credito):
+  sprint_loop, crouch_idle_loop, crouch_fwd_loop, crouch_bwd_loop, crouch_left_loop, crouch_right_loop,
+  crouch_enter, crouch_exit, pistol_aim_neutral
+
+CC BY 3.0 - colocar nos creditos do jogo: "Motion capture: ACCAD (The Ohio State University) via KinemIQ"
+  male2_c8_runbackwardstostand, female1_c09_runbackwardsturnrunforward, male2_c9_runbackwardsturnrunforward
+  https://creativecommons.org/licenses/by/3.0/
+
+character_ual.glb: boneco de previa do site (nao usado no jogo).
+
+Mixamo (Referencia/mixamo/XBot_SlowRun.fbx): baixado pelo usuario; uso conforme os termos da Adobe/Mixamo.
+
+CC0 (pacote Quaternius Universal Animation Library, baixado em 2026-12-04):
+  walk_loop, walk_fwd_loop, walk_formal_loop, walk_fwd_l_loop, walk_fwd_r_loop, walk_l_loop, walk_r_loop,
+  walk_bwd_loop, walk_bwd_l_loop, walk_bwd_r_loop
+
+Zumbis (baixado em 2026-12-04):
+  CC0 (Quaternius UAL): zombie_idle_loop, zombie_walk_fwd_loop, zombie_run_fwd_loop, zombie_scratch, zombie_bite, zombie_spawn
+  CC BY 4.0 - creditar "100STYLE dataset": zombie_fw, zombie_id, zombie_fr  https://creativecommons.org/licenses/by/4.0/

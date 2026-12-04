@@ -18,6 +18,7 @@ namespace PersonagemBase
     ///   - Sem vida: cai de cara no chao, solta moedas, e levanta de novo (ou afunda e some, se criado pelo spawner).
     /// As animacoes sao "no lugar": este script move o zumbi; a animacao de andar acompanha a velocidade.
     /// </summary>
+    [RequireComponent(typeof(RagdollHumano))]
     [RequireComponent(typeof(Animator), typeof(CharacterController))]
     public class InimigoZumbi : MonoBehaviour, IRecebeGolpe, IRecebeTiro
     {
@@ -138,6 +139,25 @@ namespace PersonagemBase
         static readonly int DanoForte = Animator.StringToHash("DanoForte");
         static readonly int EstadoAtaque = Animator.StringToHash("Ataque");
         static readonly int EstadoNascimento = Animator.StringToHash("Nascimento");
+        static readonly int EstadoSurgir = Animator.StringToHash("Surgir");
+        static readonly int Mov_ = Animator.StringToHash("Mov");
+        static readonly int RitmoZumbi_ = Animator.StringToHash("RitmoZumbi");
+        static readonly int Fase_ = Animator.StringToHash("Fase");
+        static readonly int Espelho_ = Animator.StringToHash("Espelho");
+        static readonly int Surgir_ = Animator.StringToHash("Surgir");
+        [Header("Capturas (mocap)")]
+        [Tooltip("Velocidade da captura de andar do zumbi (m/s)")]
+        public float velocidadeCaptura = 1.03f;
+        [Tooltip("Com as capturas o zumbi anda pelo menos nesta velocidade (m/s): mais devagar a animacao fica em camera lenta")]
+        public float velocidadeMinimaCaptura = 0.6f;
+        [Tooltip("Duracao de surgir do chao (s)")]
+        public float tempoSurgir = 2.65f;
+        bool temMocap, temSurgir, temAtaques;
+        float impactoAtual = -1f;
+        static readonly int TipoAtaque_ = Animator.StringToHash("TipoAtaque");
+        [Tooltip("Momento do golpe nas capturas (s): arranhar / morder")]
+        public Vector2 impactoCapturas = new Vector2(0.95f, 0.75f);
+        float passoZumbi = 1f, movAnim;
         static readonly int EstadoAndar = Animator.StringToHash("Andar");
 
         Animator animator;
@@ -201,10 +221,29 @@ namespace PersonagemBase
         /// <summary>Velocidade deste zumbi (ja com a variacao individual).</summary>
         public float VelocidadeEste => velocidade * fatorVel;
 
+        RagdollHumano ragdoll;
         void Awake()
         {
+            PesNoChao.Garantir(this);                 // pes seguem o terreno
+            if (!TryGetComponent(out ragdoll)) ragdoll = gameObject.AddComponent<RagdollHumano>();
             animator = GetComponent<Animator>();
             controlador = GetComponent<CharacterController>();
+            foreach (var p in animator.parameters)
+            {
+                if (p.nameHash == Mov_) temMocap = true;
+                if (p.nameHash == Surgir_) temSurgir = true;
+                if (p.nameHash == TipoAtaque_) temAtaques = true;
+            }
+            if (temMocap)
+            {
+                // cada zumbi diferente: espelhado ou nao, outro ponto do ciclo, passo maior/menor e postura propria
+                velocidade = Mathf.Max(velocidade, velocidadeMinimaCaptura);
+                passoZumbi = Random.Range(0.85f, 1.12f);
+                animator.SetBool(Espelho_, Random.value < 0.5f);
+                animator.SetFloat(Fase_, Random.value);
+                var v = GetComponent<ZumbiVariacao>() ?? gameObject.AddComponent<ZumbiVariacao>();
+                v.Sortear();
+            }
             renderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
             mpb = new MaterialPropertyBlock();
             foreach (var r in renderers)
@@ -230,7 +269,7 @@ namespace PersonagemBase
 
         void Start()
         {
-            if (nascerAoSurgir) ComecarASurgir();
+            if (nascerAoSurgir && !morto) ComecarASurgir();
             if (!alvo)
             {
                 var jogador = FindAnyObjectByType<ControleJogador>();
@@ -254,10 +293,13 @@ namespace PersonagemBase
                 {
                     if (tempoMorto >= voltarDepoisDe) Reviver();
                 }
-                else if (sumirDepoisDe > 0f && tempoMorto >= sumirDepoisDe)
+                else if (inicioSumir >= 0f || Corpos.DeveSumir(this, tempoMorto, sumirDepoisDe))
                 {
-                    transform.position += Vector3.down * (0.35f * dt);          // afunda no chao
-                    if (tempoMorto >= sumirDepoisDe + 2.5f) Destroy(gameObject);
+                    // o corpo fica bastante tempo (Corpos); depois afunda no chao e some
+                    if (inicioSumir < 0f) inicioSumir = tempoMorto;
+                    ragdoll.Congelar();
+                    transform.position += Vector3.down * (0.35f * dt);
+                    if (tempoMorto >= inicioSumir + 2.5f) { Corpos.Remover(this); Destroy(gameObject); }
                 }
                 return;
             }
@@ -265,6 +307,12 @@ namespace PersonagemBase
             {
                 // saindo do chao: sobe enquanto a animacao de nascimento levanta o corpo
                 surgindo += dt;
+                if (temSurgir)
+                {
+                    // a captura ja sai de baixo da terra: o zumbi fica no lugar ate terminar
+                    if (surgindo >= tempoSurgir) { surgindo = -1f; controlador.enabled = true; }
+                    return;
+                }
                 float u = Mathf.Clamp01(surgindo / 0.7f);
                 transform.position = surgirFim + Vector3.down * (0.6f * (1f - u * u * (3f - 2f * u)));
                 if (u >= 1f) { surgindo = -1f; controlador.enabled = true; }
@@ -277,7 +325,7 @@ namespace PersonagemBase
             {
                 tempoAtaque += dt;
                 if (tempoAtaque < 0.4f && alvo) Virar(DirecaoPara(alvo.position), giro * 0.5f, dt);   // ainda ajusta a mira
-                if (tempoAtaque >= momentoImpacto)
+                if (tempoAtaque >= (impactoAtual > 0f ? impactoAtual : momentoImpacto))
                 {
                     tempoAtaque = -1f;
                     esperaAtaque = intervaloAtaque;
@@ -304,6 +352,7 @@ namespace PersonagemBase
             {
                 var st = animator.GetCurrentAnimatorStateInfo(0);
                 bool ocupado = Atacando || st.shortNameHash == EstadoAtaque || st.shortNameHash == EstadoNascimento
+                               || st.shortNameHash == EstadoSurgir
                                || animator.IsInTransition(0);
                 if (!ocupado) Decidir(dt, ref vel, ref desejo);
             }
@@ -325,7 +374,14 @@ namespace PersonagemBase
                 if (!levantando && tempoCaido >= tempoNoChao) { levantando = true; animator.SetTrigger(Nascer_); }
                 if (tempoCaido >= tempoNoChao + 1.4f) { tempoCaido = -1f; levantando = false; }
             }
-            animator.SetFloat(VelAnim, vel / velocidade);          // a animacao acompanha a velocidade
+            if (temMocap)
+            {
+                // capturas: blend parado/andando e o ritmo acompanha a velocidade (cada zumbi com o passo dele)
+                movAnim = Mathf.MoveTowards(movAnim, vel > 0.03f ? 1f : 0f, dt * 4f);
+                animator.SetFloat(Mov_, movAnim);
+                animator.SetFloat(RitmoZumbi_, vel > 0.03f ? Mathf.Clamp(vel / (velocidadeCaptura * passoZumbi), 0.3f, 2f) : passoZumbi);
+            }
+            else animator.SetFloat(VelAnim, vel / velocidade);          // a animacao acompanha a velocidade
             quedaVertical = controlador.isGrounded ? -1f : quedaVertical - 9.81f * dt;
             if (controlador.enabled)
                 controlador.Move(transform.forward * (vel * dt) + extra + Vector3.up * (quedaVertical * dt));
@@ -447,7 +503,7 @@ namespace PersonagemBase
             var olho = transform.position + Vector3.up * 1.45f;
             var peito = quem.position + Vector3.up * 1.1f;
             var dir = peito - olho;
-            foreach (var h in Physics.RaycastAll(olho, dir.normalized, dir.magnitude, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var h in Physics.RaycastAll(olho, dir.normalized, dir.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 var t = h.collider.transform;
                 if (t.IsChildOf(transform) || t.IsChildOf(quem)) continue;
@@ -626,7 +682,7 @@ namespace PersonagemBase
         bool Livre(Vector3 dir, float alcance)
         {
             var origem = transform.position + Vector3.up * 0.6f;
-            foreach (var h in Physics.SphereCastAll(origem, 0.22f, dir, alcance, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var h in Physics.SphereCastAll(origem, 0.22f, dir, alcance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 var t = h.collider.transform;
                 if (t.IsChildOf(transform) || (alvo && t.IsChildOf(alvo))) continue;
@@ -674,6 +730,13 @@ namespace PersonagemBase
         public void Atacar()
         {
             if (morto || Atacando || atordoado > 0f) return;
+            if (temAtaques)
+            {
+                // sorteia arranhar ou morder (cada um com o momento do golpe dele)
+                bool morde = Random.value < 0.5f;
+                animator.SetFloat(TipoAtaque_, morde ? 1f : 0f);
+                impactoAtual = morde ? impactoCapturas.y : impactoCapturas.x;
+            }
             animator.SetTrigger(Atacar_);
             tempoAtaque = 0f;
         }
@@ -725,9 +788,9 @@ namespace PersonagemBase
             if (morto) return;
             vida = Mathf.Max(0, vida - danoRecebido);
             piscar = 1f;
-            animator.SetTrigger(forte ? DanoForte : DanoFraco);
+            // reacao ao dano: feita por codigo no osso atingido (ReacaoImpacto), sem animacao pronta
             Debug.Log($"[InimigoZumbi] golpe {(forte ? "forte" : "fraco")} -{danoRecebido} | vida {vida}/{vidaMaxima}");
-            if (vida <= 0) { Morrer(); return; }
+            if (vida <= 0) { Morrer(transform.position - origem, danoRecebido); return; }
             // apanhou: persegue quem bateu (jogador ou bandido) e chama os outros
             var atacante = Combatente.InimigoMaisPerto(Faccao.Zumbi, origem, 2f);
             if (atacante && atacante.transform != alvo) DefinirAlvo(atacante.transform);
@@ -751,9 +814,16 @@ namespace PersonagemBase
         }
 
         /// <summary>Cai de cara no chao.</summary>
-        public void Morrer()
+        public void Morrer() => Morrer(Vector3.zero, 0);
+
+        float inicioSumir = -1f;
+
+        void Morrer(Vector3 impacto, int danoFatal)
         {
             if (morto) return;
+            inicioSumir = -1f;
+            Corpos.Registrar(this);
+            var velocidadeImpacto = controlador.velocity;
             morto = true;
             tempoMorto = 0f;
             tempoAtaque = -1f;
@@ -762,6 +832,7 @@ namespace PersonagemBase
             animator.SetFloat(VelAnim, 1f);
             animator.SetTrigger(Morrer_);
             controlador.enabled = false;           // o jogador pode passar por cima do corpo
+            ragdoll.Ativar(velocidadeImpacto, impacto, danoFatal);
             Todos.Remove(this);
         }
 
@@ -770,8 +841,9 @@ namespace PersonagemBase
             surgirFim = transform.position;
             surgindo = 0f;
             controlador.enabled = false;
-            transform.position = surgirFim + Vector3.down * 0.6f;
             esperaAtaque = intervaloAtaque;
+            if (temSurgir) { animator.SetTrigger(Surgir_); return; }
+            transform.position = surgirFim + Vector3.down * 0.6f;
             animator.SetTrigger(Nascer_);
         }
 
@@ -781,7 +853,7 @@ namespace PersonagemBase
             dropou = true;
             if (dropMoedas && Random.value <= chanceDrop)
             {
-                var go = Instantiate(dropMoedas, NoChao(transform.position + transform.forward * 0.5f + transform.right * 0.45f),
+                var go = Instantiate(dropMoedas, NoChao(ragdoll.Centro + transform.forward * 0.5f + transform.right * 0.45f),
                                      Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
                 var item = go.GetComponent<ItemChao>();
                 if (item) item.quantidade = Random.Range(moedasMin, moedasMax + 1);
@@ -793,14 +865,14 @@ namespace PersonagemBase
                 if (d == null || !d.prefab || Random.value > d.chance) continue;
                 float ang = 40f + 70f * n++;
                 var dir = Quaternion.Euler(0f, ang, 0f) * transform.right;
-                Instantiate(d.prefab, NoChao(transform.position + dir * 0.6f + transform.forward * 0.2f),
+                Instantiate(d.prefab, NoChao(ragdoll.Centro + dir * 0.6f + transform.forward * 0.2f),
                             Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
             }
         }
 
         Vector3 NoChao(Vector3 p)
         {
-            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore)
+            if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var hit, 5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 && !hit.collider.transform.IsChildOf(transform))
                 p.y = hit.point.y;
             return p;
@@ -809,6 +881,9 @@ namespace PersonagemBase
         /// <summary>Volta no ponto inicial, levantando do chao (ajoelhado -> em pe).</summary>
         public void Reviver()
         {
+            Corpos.Remover(this);
+            surgindo = tempoCaido = -1f;
+            ragdoll.Restaurar();
             morto = false;
             dropou = false;
             vida = vidaMaxima;
